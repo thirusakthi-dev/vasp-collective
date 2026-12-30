@@ -44,7 +44,6 @@ export function AxonometricIllustration({
   return (
     <>
       <style>{`
-        /* Prevent unwanted SVG selection and tap highlights */
         #hero-axon-svg,
         #hero-axon-svg * {
           outline: none;
@@ -56,110 +55,221 @@ export function AxonometricIllustration({
           -webkit-user-select: none;
         }
 
-        /* Reduced motion: disable layer transitions */
-        @media (prefers-reduced-motion: reduce) {
-          .axon-layer-plinth:hover *,
-          .axon-layer-core:hover *,
-          .axon-layer-beams:hover *,
-          .axon-layer-roof:hover *,
-          .axon-layer-markers:hover * {
-            transition: none !important;
-          }
+        /* Smooth color transitions */
+        #hero-axon-svg polygon,
+        #hero-axon-svg line,
+        #hero-axon-svg circle,
+        #hero-axon-svg text {
+          transition:
+            fill 0.4s ease,
+            stroke 0.4s ease,
+            opacity 0.4s ease,
+            filter 0.4s ease;
         }
 
-        /* Layer 1: Plinth and Foundation */
-        .axon-layer-plinth:hover polygon,
-        .axon-layer-plinth:hover line {
-          transition: fill 0.3s ease, stroke 0.3s ease;
-        }
+        /* =====================================
+           DEFAULT STATE — MONOCHROME
+        ===================================== */
 
+        /* =====================================
+           HOVER STATE — INDIVIDUAL ACCENT COLORS
+        ===================================== */
+
+        /* Plinth — Violet */
         .axon-layer-plinth:hover polygon {
-          fill: #1A1A1A;
-          stroke: #C0C0C0;
+          fill: #21172F;
+          stroke: #A78BFA;
         }
 
         .axon-layer-plinth:hover line {
-          stroke: #C0C0C0;
+          stroke: #A78BFA;
         }
 
         .axon-layer-plinth:hover text {
-          fill: #C0C0C0;
-          transition: fill 0.3s ease;
+          fill: #C4B5FD;
         }
 
-        .axon-layer-plinth:hover .particle {
-          animation: particle-drift-plinth 1.4s ease-out forwards;
+        .axon-layer-plinth:hover polygon,
+        .axon-layer-plinth:hover line {
+          filter: drop-shadow(0 0 3px rgba(167, 139, 250, 0.5));
         }
 
-        /* Layer 2: Central Void and Structural Planes */
-        .axon-layer-core:hover polygon,
+        /* Core — Teal */
+        .axon-layer-core:hover polygon {
+          fill: #083B37;
+          stroke: #14B8A6;
+        }
+
         .axon-layer-core:hover line {
-          transition: fill 0.3s ease, stroke 0.3s ease;
+          stroke: #2DD4BF;
         }
 
         .axon-layer-core:hover polygon {
-          fill: #4A4A4A;
-          stroke: #FFFFFF;
+          filter: drop-shadow(0 0 3px rgba(20, 184, 166, 0.5));
         }
 
-        .axon-layer-core:hover line {
-          stroke: #FFFFFF;
+        /* Beams — Electric Blue */
+        .axon-layer-beams:hover polygon {
+          stroke: #60A5FA;
+        }
+
+        .axon-layer-beams:hover line {
+          stroke: #93C5FD;
+        }
+
+        .axon-layer-beams:hover polygon {
+          filter: drop-shadow(0 0 3px rgba(96, 165, 250, 0.55));
+        }
+
+        /* Roof — Amber */
+        .axon-layer-roof:hover polygon {
+          fill: #35250D;
+          stroke: #F59E0B;
+        }
+
+        .axon-layer-roof:hover line {
+          stroke: #FBBF24;
+        }
+
+        .axon-layer-roof:hover polygon {
+          filter: drop-shadow(0 0 3px rgba(245, 158, 11, 0.5));
+        }
+
+        /* Technical Markers — Cyan */
+        .axon-layer-markers:hover circle {
+          fill: #22D3EE;
+          filter: drop-shadow(0 0 5px rgba(34, 211, 238, 0.9));
+        }
+
+        .axon-layer-markers:hover line {
+          stroke: #22D3EE;
+        }
+
+        .axon-layer-markers:hover text {
+          fill: #67E8F9;
+        }
+
+        /* =====================================
+           EXPLODED STATE — ALL LAYERS COLORED
+        ===================================== */
+
+        /* Plinth — Violet */
+        #hero-axon-svg.is-exploded .axon-layer-plinth polygon {
+          fill: #21172F;
+          stroke: #A78BFA;
+        }
+
+        #hero-axon-svg.is-exploded .axon-layer-plinth line {
+          stroke: #A78BFA;
+        }
+
+        #hero-axon-svg.is-exploded .axon-layer-plinth text {
+          fill: #C4B5FD;
+        }
+
+        /* Core — Teal */
+        #hero-axon-svg.is-exploded .axon-layer-core polygon {
+          fill: #083B37;
+          stroke: #14B8A6;
+        }
+
+        #hero-axon-svg.is-exploded .axon-layer-core line {
+          stroke: #2DD4BF;
+        }
+
+        /* Beams — Electric Blue */
+        #hero-axon-svg.is-exploded .axon-layer-beams polygon {
+          stroke: #60A5FA;
+        }
+
+        #hero-axon-svg.is-exploded .axon-layer-beams polygon:last-of-type {
+          fill: #1D4ED8;
+        }
+
+        #hero-axon-svg.is-exploded .axon-layer-beams line {
+          stroke: #93C5FD;
+        }
+
+        /* Roof — Amber */
+        #hero-axon-svg.is-exploded .axon-layer-roof polygon {
+          fill: #35250D;
+          stroke: #F59E0B;
+        }
+
+        #hero-axon-svg.is-exploded .axon-layer-roof line {
+          stroke: #FBBF24;
+        }
+
+        /* Technical Markers — Cyan */
+        #hero-axon-svg.is-exploded .axon-layer-markers circle {
+          fill: #22D3EE;
+          filter: drop-shadow(0 0 4px rgba(34, 211, 238, 0.7));
+        }
+
+        #hero-axon-svg.is-exploded .axon-layer-markers line {
+          stroke: #22D3EE;
+        }
+
+        #hero-axon-svg.is-exploded .axon-layer-markers text {
+          fill: #67E8F9;
+        }
+
+        /* =====================================
+           EXPLODED + HOVER — BRIGHTER HIGHLIGHT
+        ===================================== */
+
+        #hero-axon-svg.is-exploded .axon-layer-plinth:hover polygon {
+          fill: #382454;
+          stroke: #C4B5FD;
+          filter: drop-shadow(0 0 6px rgba(167, 139, 250, 0.8));
+        }
+
+        #hero-axon-svg.is-exploded .axon-layer-core:hover polygon {
+          fill: #0D5B53;
+          stroke: #5EEAD4;
+          filter: drop-shadow(0 0 6px rgba(20, 184, 166, 0.8));
+        }
+
+        #hero-axon-svg.is-exploded .axon-layer-beams:hover polygon {
+          stroke: #BFDBFE;
+          filter: drop-shadow(0 0 6px rgba(96, 165, 250, 0.8));
+        }
+
+        #hero-axon-svg.is-exploded .axon-layer-roof:hover polygon {
+          fill: #573A0C;
+          stroke: #FCD34D;
+          filter: drop-shadow(0 0 6px rgba(245, 158, 11, 0.8));
+        }
+
+        #hero-axon-svg.is-exploded .axon-layer-markers:hover circle {
+          fill: #A5F3FC;
+          filter: drop-shadow(0 0 7px rgba(34, 211, 238, 1));
+        }
+
+        /* =====================================
+           PARTICLE ANIMATIONS
+        ===================================== */
+
+        .axon-layer-plinth:hover .particle {
+          animation: particle-drift-plinth 1.4s ease-out forwards;
         }
 
         .axon-layer-core:hover .particle {
           animation: particle-drift-core 1.4s ease-out forwards;
         }
 
-        /* Layer 3: Structural Beams */
-        .axon-layer-beams:hover polygon,
-        .axon-layer-beams:hover line {
-          transition: stroke 0.3s ease;
-        }
-
-        .axon-layer-beams:hover polygon {
-          stroke: #FFFFFF;
-        }
-
-        .axon-layer-beams:hover line {
-          stroke: #C0C0C0;
-        }
-
         .axon-layer-beams:hover .particle {
           animation: particle-drift-beams 1.4s ease-out forwards;
-        }
-
-        /* Layer 4: Cantilevered Roof */
-        .axon-layer-roof:hover polygon,
-        .axon-layer-roof:hover line {
-          transition: fill 0.3s ease, stroke 0.3s ease;
-        }
-
-        .axon-layer-roof:hover polygon {
-          fill: #1A1A1A;
-          stroke: #FFFFFF;
-        }
-
-        .axon-layer-roof:hover line {
-          stroke: #FFFFFF;
         }
 
         .axon-layer-roof:hover .particle {
           animation: particle-drift-roof 1.4s ease-out forwards;
         }
 
-        /* Technical Callout Markers */
-        .axon-layer-markers:hover circle,
-        .axon-layer-markers:hover line,
-        .axon-layer-markers:hover text {
-          opacity: 0.8;
-          transition: opacity 0.3s ease;
-        }
-
         .axon-layer-markers:hover .particle {
           animation: particle-drift-markers 1.4s ease-out forwards;
         }
 
-        /* Particle Animations */
         @keyframes particle-drift-plinth {
           0% {
             opacity: 0.6;
@@ -215,15 +325,13 @@ export function AxonometricIllustration({
           }
         }
 
-        /* Reduced Motion: Static Particle Glow */
+        /* Reduced motion */
         @media (prefers-reduced-motion: reduce) {
-          .axon-layer-plinth:hover .particle,
-          .axon-layer-core:hover .particle,
-          .axon-layer-beams:hover .particle,
-          .axon-layer-roof:hover .particle,
-          .axon-layer-markers:hover .particle {
+          #hero-axon-svg *,
+          #hero-axon-svg *::before,
+          #hero-axon-svg *::after {
+            transition: none !important;
             animation: none !important;
-            opacity: 0.35;
           }
         }
       `}</style>
@@ -231,7 +339,9 @@ export function AxonometricIllustration({
       <svg
         id="hero-axon-svg"
         viewBox="0 0 680 560"
-        className="w-full h-auto max-h-[400px] md:max-h-[480px] lg:max-h-[520px]"
+        className={`w-full h-auto max-h-[400px] md:max-h-[480px] lg:max-h-[520px] ${
+          exploded ? 'is-exploded' : ''
+        }`}
         role="img"
         aria-label="Axonometric architectural structure with layered volumes, central void, structural planes, and cantilevered roof"
         focusable="false"
@@ -338,14 +448,12 @@ export function AxonometricIllustration({
             stroke="#858585"
             strokeWidth={1.2}
           />
-
           <polygon
             points="140,365 340,470 340,492 140,387"
             fill="#000000"
             stroke="#858585"
             strokeWidth={1}
           />
-
           <polygon
             points="340,470 540,365 540,387 340,492"
             fill="#303030"
@@ -415,21 +523,18 @@ export function AxonometricIllustration({
             stroke="#C0C0C0"
             strokeWidth={1.2}
           />
-
           <polygon
             points="270,280 315,256 315,190 270,214"
             fill="#000000"
             stroke="#FFFFFF"
             strokeWidth={1}
           />
-
           <polygon
             points="390,340 465,300 465,190 390,230"
             fill="#0A0A0A"
             stroke="#FFFFFF"
             strokeWidth={1.2}
           />
-
           <polygon
             points="465,300 500,318 500,208 465,190"
             fill="#303030"
@@ -566,21 +671,18 @@ export function AxonometricIllustration({
             stroke="#FFFFFF"
             strokeWidth={1.5}
           />
-
           <polygon
             points="160,185 320,268 320,282 160,199"
             fill="#303030"
             stroke="#FFFFFF"
             strokeWidth={1}
           />
-
           <polygon
             points="320,268 530,158 530,172 320,282"
             fill="#000000"
             stroke="#FFFFFF"
             strokeWidth={1}
           />
-
           <polygon
             points="295,170 365,133 415,159 345,196"
             fill="#000000"

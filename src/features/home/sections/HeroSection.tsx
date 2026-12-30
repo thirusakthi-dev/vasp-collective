@@ -7,17 +7,6 @@ import Link from 'next/link';
 import { AxonometricIllustration } from '@/features/home/components/AxonometricIllustration';
 import { heroContent } from '@/content/home/hero';
 
-/**
- * HeroSection — Architectural opening section.
- *
- * Desktop:
- * - Left: Heading, description and centered actions.
- * - Right: Interactive axonometric SVG.
- *
- * Mobile:
- * - Top: Interactive axonometric SVG.
- * - Bottom: Heading, description and centered actions.
- */
 export function HeroSection() {
   const [exploded, setExploded] = useState<boolean>(false);
   const reducedMotion = useReducedMotion();
@@ -105,7 +94,7 @@ export function HeroSection() {
   return (
     <motion.section
       id="opening"
-      className="relative bg-[#000000] border-b border-[#303030]"
+      className="relative w-full min-w-0 overflow-x-clip border-b border-[#303030] bg-[#000000]"
       initial="hidden"
       whileInView="visible"
       viewport={{ once: true }}
@@ -113,7 +102,7 @@ export function HeroSection() {
     >
       <motion.div
         key="opening-grid"
-        className="grid grid-cols-1 md:grid-cols-12 min-h-[420px] md:min-h-[560px]"
+        className="grid min-h-[420px] w-full min-w-0 grid-cols-1 md:min-h-[560px] md:grid-cols-12"
         initial={reducedMotion ? {} : { opacity: 0 }}
         animate={reducedMotion ? {} : { opacity: 1 }}
         transition={
@@ -132,9 +121,9 @@ export function HeroSection() {
           initial="hidden"
           whileInView={reducedMotion ? {} : 'visible'}
           viewport={{ once: true }}
-          className="col-span-1 md:col-span-6 md:col-start-7 md:order-2 border-b md:border-b-0 md:border-l border-[#303030] relative bg-[#0A0A0A] overflow-hidden flex flex-col items-center justify-center p-5 sm:p-6 min-w-0"
+          className="relative col-span-1 flex w-full min-w-0 flex-col items-center justify-center overflow-hidden border-b border-[#303030] bg-[#0A0A0A] p-5 sm:p-6 md:col-span-6 md:col-start-7 md:order-2 md:border-b-0 md:border-l"
         >
-          <div className="flex flex-col sm:flex-row gap-3 sm:gap-0 sm:items-center sm:justify-between w-full px-2 sm:px-4">
+          <div className="flex w-full min-w-0 flex-col gap-3 px-2 sm:flex-row sm:items-center sm:justify-between sm:gap-0 sm:px-4">
             <span className="font-[Red_Hat_Mono,monospace] text-[10px] uppercase tracking-[1px] text-[#858585] tabular-nums">
               + AXIS N-01 // CUT PLANE A-A′
             </span>
@@ -144,10 +133,14 @@ export function HeroSection() {
               type="button"
               aria-pressed={exploded}
               onClick={toggleExplode}
-              className="inline-flex items-center gap-3 px-2 py-2 bg-[#000000] text-[#FFFFFF] border border-[#858585] font-[Red_Hat_Mono,monospace] text-[10px] uppercase tracking-[1px] transition-colors duration-[180ms] hover:border-[#FFFFFF] w-fit"
+              className="group inline-flex w-fit max-w-full min-w-0 items-center gap-3 border border-[#14B8A6] bg-[#062B28] px-2 py-2 font-[Red_Hat_Mono,monospace] text-[10px] uppercase tracking-[1px] text-[#14B8A6] shadow-[0_0_12px_rgba(20,184,166,0.16)] transition-all duration-300 hover:border-[#2DD4BF] hover:bg-[#083A35] hover:shadow-[0_0_18px_rgba(20,184,166,0.3)]"
             >
-              <Layers className="w-3 h-3" aria-hidden="true" />
-              <span>
+              <Layers
+                className="h-3 w-3 shrink-0 text-[#14B8A6] transition-all duration-300 group-hover:text-[#2DD4BF] group-hover:drop-shadow-[0_0_6px_rgba(45,212,191,0.8)]"
+                aria-hidden="true"
+              />
+
+              <span className="text-[#14B8A6] transition-colors duration-300 group-hover:text-[#2DD4BF]">
                 {exploded ? 'Assemble Axonometric' : 'Explode Axonometric'}
               </span>
             </button>
@@ -156,16 +149,18 @@ export function HeroSection() {
           {/* Interactive SVG */}
           <div
             id="hero-axon-stage"
-            className="relative w-full min-w-0 min-h-[280px] sm:min-h-[340px] md:min-h-[380px] flex-1 flex items-center justify-center my-4"
+            className="relative my-4 flex min-h-[280px] w-full min-w-0 flex-1 items-center justify-center overflow-hidden sm:min-h-[340px] md:min-h-[380px]"
           >
-            <AxonometricIllustration
-              exploded={exploded}
-              reducedMotion={Boolean(reducedMotion)}
-            />
+            <div className="w-full min-w-0 max-w-full">
+              <AxonometricIllustration
+                exploded={exploded}
+                reducedMotion={Boolean(reducedMotion)}
+              />
+            </div>
           </div>
 
-          <div className="pt-3 border-t border-[#303030] flex items-center justify-center gap-2 w-full">
-            <span className="font-[Red_Hat_Mono,monospace] text-[9px] sm:text-[10px] uppercase tracking-[1px] text-[#858585] text-center">
+          <div className="flex w-full min-w-0 items-center justify-center gap-2 border-t border-[#303030] pt-3">
+            <span className="text-center font-[Red_Hat_Mono,monospace] text-[9px] uppercase tracking-[1px] text-[#858585] sm:text-[10px]">
               INTERACTIVE: MOVE CURSOR OR EXPLODE LAYERS
             </span>
           </div>
@@ -178,15 +173,15 @@ export function HeroSection() {
           initial="hidden"
           whileInView={reducedMotion ? {} : 'visible'}
           viewport={{ once: true }}
-          className="col-span-1 md:col-span-6 md:col-start-1 md:order-1 flex flex-col items-center justify-center p-5 sm:p-6 md:p-8 min-w-0"
+          className="col-span-1 flex w-full min-w-0 flex-col items-center justify-center p-5 sm:p-6 md:col-span-6 md:col-start-1 md:order-1 md:p-8"
         >
-          <div className="flex flex-col items-center gap-6 sm:gap-8 pt-2 w-full min-w-0">
+          <div className="flex w-full min-w-0 flex-col items-center gap-6 pt-2 sm:gap-8">
             <motion.h1
               variants={headingVariants}
               initial="hidden"
               whileInView={reducedMotion ? {} : 'visible'}
               viewport={{ once: true }}
-              className="w-full min-w-0 text-center font-[Red_Hat_Display,sans-serif] text-[36px] leading-[42px] sm:text-[44px] sm:leading-[48px] md:text-[56px] md:leading-[56px] tracking-tight font-bold uppercase text-[#FFFFFF] text-balance"
+              className="w-full min-w-0 text-balance text-center font-[Red_Hat_Display,sans-serif] text-[36px] leading-[42px] font-bold tracking-tight text-[#FFFFFF] uppercase sm:text-[44px] sm:leading-[48px] md:text-[56px] md:leading-[56px]"
             >
               {heroContent.heading}
             </motion.h1>
@@ -196,7 +191,7 @@ export function HeroSection() {
               initial="hidden"
               whileInView={reducedMotion ? {} : 'visible'}
               viewport={{ once: true }}
-              className="w-full max-w-[560px] text-center font-[Commissioner,sans-serif] text-[14px] sm:text-[15px] leading-[22px] tracking-[0px] font-normal text-[#858585] text-pretty"
+              className="w-full max-w-[560px] text-pretty text-center font-[Commissioner,sans-serif] text-[14px] leading-[22px] font-normal tracking-[0px] text-[#858585] sm:text-[15px]"
             >
               {heroContent.description}
             </motion.p>
@@ -208,20 +203,20 @@ export function HeroSection() {
             initial="hidden"
             whileInView={reducedMotion ? {} : 'visible'}
             viewport={{ once: true }}
-            className="mt-8 border-t border-[#303030] pt-6 flex flex-col items-center justify-center gap-4 w-full min-w-0"
+            className="mt-8 flex w-full min-w-0 flex-col items-center justify-center gap-4 border-t border-[#303030] pt-6"
           >
-            <div className="flex flex-col sm:flex-row items-center justify-center w-full gap-3 sm:gap-4">
+            <div className="flex w-full min-w-0 flex-col items-center justify-center gap-3 sm:flex-row sm:gap-4">
               <Link
                 href="/works"
-                className="inline-flex items-center justify-center gap-4 min-h-[48px] px-5 py-3 bg-[#FFFFFF] text-[#000000] border border-[#FFFFFF] font-[Red_Hat_Mono,monospace] text-[11px] uppercase tracking-[0.8px] transition-colors duration-[180ms] hover:bg-[#C0C0C0] hover:border-[#C0C0C0] w-full sm:w-auto"
+                className="inline-flex min-h-[48px] w-full items-center justify-center gap-4 border border-[#FFFFFF] bg-[#FFFFFF] px-5 py-3 font-[Red_Hat_Mono,monospace] text-[11px] tracking-[0.8px] text-[#000000] uppercase transition-colors duration-[180ms] hover:border-[#C0C0C0] hover:bg-[#C0C0C0] sm:w-auto"
               >
                 <span>EXPLORE WORKS</span>
-                <ArrowRight className="w-3 h-3 shrink-0" aria-hidden="true" />
+                <ArrowRight className="h-3 w-3 shrink-0" aria-hidden="true" />
               </Link>
 
               <Link
                 href="/studio"
-                className="inline-flex items-center justify-center min-h-[48px] px-5 py-3 bg-[#000000] text-[#FFFFFF] border border-[#858585] font-[Red_Hat_Mono,monospace] text-[11px] uppercase tracking-[0.8px] transition-colors duration-[180ms] hover:border-[#FFFFFF] hover:bg-[#303030] w-full sm:w-auto"
+                className="inline-flex min-h-[48px] w-full items-center justify-center border border-[#858585] bg-[#000000] px-5 py-3 font-[Red_Hat_Mono,monospace] text-[11px] tracking-[0.8px] text-[#FFFFFF] uppercase transition-colors duration-[180ms] hover:border-[#FFFFFF] hover:bg-[#303030] sm:w-auto"
               >
                 <span>DISCOVER THE STUDIO</span>
               </Link>
