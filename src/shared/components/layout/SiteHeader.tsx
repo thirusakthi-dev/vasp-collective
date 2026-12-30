@@ -3,49 +3,32 @@
 import Link from 'next/link';
 import Image from 'next/image';
 import { useState } from 'react';
-import { MapPin } from 'lucide-react';
-import {
-  useGeolocation,
-  formatCoordinate,
-} from '@/shared/hooks/useGeolocation';
+import { Menu, X } from 'lucide-react';
 import { navItems } from '@/content/site/nav';
 
-/**
- * SiteHeader — Sticky architectural navigation header.
- * Mirrors the 12-column grid header from the Stitch Home reference.
- *
- * Layout (desktop):
- *   col-span-3  Brand (Layers icon + VASP COLLECTIVE / ARCHITECTURE & SPATIAL DESIGN)
- *   col-span-4  Primary navigation (Home, Works, Studio, Contact)
- *   col-span-3  Live location block (far right)
- *
- * Mobile: brand + hamburger; the hamburger panel holds the navigation and the
- * detailed coordinates so the header never overflows.
- */
 export function SiteHeader({ activeSection }: { activeSection?: string }) {
-  const { coords, error, isSupported, isWatching, requestLocation } =
-    useGeolocation();
   const [menuOpen, setMenuOpen] = useState(false);
 
   const isActive = (href: string) => {
     if (!activeSection) return false;
+
     const section = href.replace(/^\/#/, '').replace(/^\//, '');
-    // Project detail routes highlight Works
+
     if (
       href === '/works' &&
-      (activeSection === 'works' || activeSection?.startsWith('works/'))
+      (activeSection === 'works' || activeSection.startsWith('works/'))
     ) {
       return true;
     }
+
     return activeSection === section;
   };
-
-  const navLinks = navItems;
 
   const brand = (
     <Link
       href="/"
-      className="flex flex-col gap-1 group"
+      onClick={() => setMenuOpen(false)}
+      className="flex shrink-0 items-center"
       title="VASP Collective — Architecture & Spatial Design"
     >
       <Image
@@ -53,150 +36,87 @@ export function SiteHeader({ activeSection }: { activeSection?: string }) {
         alt="VASP Collective"
         width={160}
         height={260}
-        className="ml-16 w-30"
-        style={{ height: 'auto' }}
+        priority
+        className="block h-auto w-[76px] sm:w-[88px] lg:w-[100px]"
       />
     </Link>
   );
 
-  const locationBlock = (
-    <button
-      type="button"
-      onClick={requestLocation}
-      disabled={!isSupported}
-      aria-label="Live location"
-      aria-pressed={isWatching}
-      className="flex flex-col gap-1 items-end text-right"
-    >
-      <div className="flex items-center gap-1">
-        <MapPin className="text-[10px] shrink-0" aria-hidden="true" />
-        {coords ? (
-          <span className="font-[Red_Hat_Mono,monospace] text-[11px] md:text-[10px]">
-            {formatCoordinate(coords.latitude, true)}
-          </span>
-        ) : error ? (
-          <span className="font-[Red_Hat_Mono,monospace] text-[11px] md:text-[10px]">
-            Location unavailable
-          </span>
-        ) : isWatching ? (
-          <span className="font-[Red_Hat_Mono,monospace] text-[11px] md:text-[10px]">
-            —
-          </span>
-        ) : null}
-      </div>
-      {coords && (
-        <span className="font-[Red_Hat_Mono,monospace] text-[11px] md:text-[10px]">
-          {formatCoordinate(coords.longitude, false)}
-        </span>
-      )}
-    </button>
+  const navigation = (
+    <>
+      {navItems.map((link) => {
+        const active = isActive(link.href);
+
+        return (
+          <Link
+            key={link.label}
+            href={link.href}
+            onClick={() => setMenuOpen(false)}
+            className={`whitespace-nowrap font-[Red_Hat_Mono,monospace] text-[11px] lg:text-[12px] uppercase tracking-[1.4px] transition-colors duration-[180ms] ${
+              active
+                ? 'text-white border-b border-white pb-1'
+                : 'text-[#858585] hover:text-white'
+            }`}
+            aria-current={active ? 'page' : undefined}
+          >
+            {link.label}
+          </Link>
+        );
+      })}
+    </>
   );
 
   return (
-    <header className="sticky top-0 z-50 bg-[#000000] border-b border-[#303030]">
-      <div className="max-w-[1920px] mx-auto grid grid-cols-12 items-stretch">
-        {/* Brand Identity Cell */}
-        <div className="col-span-12 lg:col-span-3 px-6 py-4 border-r border-[#303030] lg:border-r-0 flex items-center gap-2">
+    <header className="sticky top-0 z-50 w-full border-b border-[#303030] bg-black">
+      <div className="mx-auto max-w-[1920px]">
+        {/* Main Header */}
+        <div className="flex min-h-[76px] items-center justify-between px-5 sm:px-8 lg:px-12">
+          {/* Brand */}
           {brand}
-          {/* Mobile menu toggle — hidden on desktop */}
+
+          {/* Desktop Navigation */}
+          <nav
+            aria-label="Primary Navigation"
+            className="hidden lg:flex items-center justify-center gap-10 xl:gap-16"
+          >
+            {navigation}
+          </nav>
+
+          {/* Mobile Menu Toggle */}
           <button
             type="button"
             aria-expanded={menuOpen}
             aria-controls="vasp-mobile-menu"
-            aria-label="Menu"
+            aria-label={menuOpen ? 'Close menu' : 'Open menu'}
             onClick={() => setMenuOpen((prev) => !prev)}
-            className="lg:hidden ml-auto p-1 text-[#858585] hover:text-[#FFFFFF] transition-colors focus-visible:outline focus-visible:outline-[#FFFFFF]"
+            className="ml-auto flex h-10 w-10 shrink-0 items-center justify-center text-white transition-colors hover:text-[#858585] lg:hidden"
           >
-            <svg
-              width="13"
-              height="13"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              aria-hidden="true"
-            >
-              <path d="M3 6h18" />
-              <path d="M3 12h18" />
-              <path d="M3 18h18" />
-            </svg>
+            {menuOpen ? (
+              <X className="h-5 w-5" aria-hidden="true" />
+            ) : (
+              <Menu className="h-5 w-5" aria-hidden="true" />
+            )}
           </button>
         </div>
 
-        {/* Primary Site Navigation (desktop only) */}
-        <nav
-          aria-label="Primary Navigation"
-          className="col-span-12 lg:col-span-4 px-6 py-4 border-r border-[#303030] lg:border-r-0 flex items-center justify-center gap-16 hidden lg:flex"
-        >
-          {navLinks.map((link) => {
-            const active = isActive(link.href);
-            return (
-              <Link
-                key={link.label}
-                href={link.href}
-                className={`font-[Red_Hat_Mono,monospace] text-[12px] uppercase tracking-[1.6px] transition-colors duration-[180ms] ease-[cubic-bezier(0.2,0,0,1)] tabular-nums ${
-                  active
-                    ? 'text-[#FFFFFF] border-b border-[#FFFFFF] pb-[4px]'
-                    : 'text-[#858585] hover:text-[#FFFFFF]'
-                }`}
-                aria-current={active ? 'page' : undefined}
-              >
-                {link.label}
-              </Link>
-            );
-          })}
-        </nav>
-
-        {/* Live Location Block (desktop only — far right) */}
-      </div>
-
-      {/* Mobile menu panel — holds navigation + coordinates on small screens */}
-      {menuOpen && (
+        {/* Mobile Navigation */}
         <div
           id="vasp-mobile-menu"
-          className="lg:hidden border-t border-[#303030] bg-[#000000]"
+          className={`grid transition-[grid-template-rows] duration-300 ease-in-out lg:hidden ${
+            menuOpen ? 'grid-rows-[1fr]' : 'grid-rows-[0fr]'
+          }`}
+          aria-hidden={!menuOpen}
         >
-          <div className="px-6 py-4 grid grid-cols-12">
+          <div className="overflow-hidden">
             <nav
-              aria-label="Primary Navigation"
-              className="col-span-12 flex flex-col gap-4 border-b border-[#303030] pb-4"
+              aria-label="Mobile Navigation"
+              className="flex flex-col items-start gap-5 border-t border-[#303030] px-5 py-6 sm:px-8"
             >
-              {navLinks.map((link) => {
-                const active = isActive(link.href);
-                return (
-                  <Link
-                    key={link.label}
-                    href={link.href}
-                    onClick={() => setMenuOpen(false)}
-                    className={`font-[Red_Hat_Mono,monospace] text-[12px] uppercase tracking-[1.6px] block py-2 ${
-                      active
-                        ? 'text-[#FFFFFF] border-b border-[#FFFFFF] pb-[4px]'
-                        : 'text-[#858585] hover:text-[#FFFFFF]'
-                    }`}
-                    aria-current={active ? 'page' : undefined}
-                  >
-                    {link.label}
-                  </Link>
-                );
-              })}
+              {navigation}
             </nav>
-
-            <div className="col-span-12 pt-4 flex flex-col items-end text-right">
-              <span className="font-[Red_Hat_Mono,monospace] text-[11px] text-[#858585] uppercase tracking-[1.6px] mb-1">
-                Live location
-              </span>
-              {locationBlock}
-              {!isSupported && (
-                <span className="font-[Red_Hat_Mono,monospace] text-[11px] text-[#858585] mt-2">
-                  Geolocation is not supported by this browser.
-                </span>
-              )}
-            </div>
           </div>
         </div>
-      )}
+      </div>
     </header>
   );
 }
