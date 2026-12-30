@@ -1,40 +1,44 @@
-"use client";
+'use client';
 
-import { useState } from "react";
-import { motion } from "framer-motion";
-import { proportionVariants } from "../animations/diagramVariants";
+import { useState } from 'react';
+import { motion } from 'framer-motion';
+import { proportionVariants } from '../animations/diagramVariants';
 
-/**
- * ProportionDiagram — Geometric elements assemble with a controlled transform.
- * Hover: diagonal line brightens, proportion lines brighten, outer rect stroke thickens.
- * Keyboard accessible via tab focus.
- */
-export function ProportionDiagram({ reducedMotion }: { reducedMotion: boolean }) {
+export function ProportionDiagram({
+  reducedMotion,
+}: {
+  reducedMotion: boolean;
+}) {
   const [isHighlighted, setIsHighlighted] = useState(false);
+  const active = isHighlighted;
 
-  const onHighlight = () => setIsHighlighted(true);
-  const onClear = () => setIsHighlighted(false);
+  const toggleHighlight = () => setIsHighlighted((prev) => !prev);
 
   return (
     <motion.div
       variants={proportionVariants}
-      initial="hidden"
-      animate={reducedMotion ? {} : "visible"}
-      whileInView={reducedMotion ? {} : "visible"}
+      initial={reducedMotion ? false : 'hidden'}
+      animate="visible"
+      whileInView="visible"
       viewport={{ once: true }}
       tabIndex={0}
       role="button"
+      aria-pressed={active}
       aria-label="Proportion diagram — scale, rhythm and balance"
-      onFocus={onHighlight}
-      onBlur={onClear}
-      onMouseEnter={onHighlight}
-      onMouseLeave={onClear}
-      className="group p-8 flex flex-col justify-between gap-6"
+      onClick={toggleHighlight}
+      onKeyDown={(event) => {
+        if (event.key === 'Enter' || event.key === ' ') {
+          event.preventDefault();
+          toggleHighlight();
+        }
+      }}
+      onMouseEnter={() => setIsHighlighted(true)}
+      onMouseLeave={() => setIsHighlighted(false)}
+      className="group cursor-pointer p-8 flex flex-col justify-between gap-6 outline-none focus-visible:ring-1 focus-visible:ring-[#EC4899]"
     >
       <svg
         viewBox="0 0 180 100"
         className="w-full h-auto border border-[#303030] bg-[#0A0A0A] p-1"
-        role="img"
         aria-hidden="true"
       >
         <rect
@@ -42,45 +46,49 @@ export function ProportionDiagram({ reducedMotion }: { reducedMotion: boolean })
           y="15"
           width="140"
           height="70"
-          fill="none"
-          stroke={isHighlighted ? "#C0C0C0" : "#FFFFFF"}
-          strokeWidth={isHighlighted ? 2 : 1.2}
-          style={{ transition: "stroke 0.3s ease, stroke-width 0.3s ease" }}
+          fill={active ? '#EC4899' : 'none'}
+          fillOpacity={active ? 0.08 : 0}
+          stroke={active ? '#F472B6' : '#FFFFFF'}
+          strokeWidth={active ? 2 : 1.2}
+          style={{ transition: 'all 0.3s ease' }}
         />
         <line
           x1="106"
           y1="15"
           x2="106"
           y2="85"
-          stroke={isHighlighted ? "#FFFFFF" : "#FFFFFF"}
-          strokeWidth={isHighlighted ? 2 : 1.2}
-          style={{ transition: "stroke-width 0.3s ease" }}
+          stroke={active ? '#EC4899' : '#FFFFFF'}
+          strokeWidth={active ? 2.5 : 1.2}
+          style={{ transition: 'all 0.3s ease' }}
         />
         <line
           x1="106"
           y1="58"
           x2="160"
           y2="58"
-          stroke={isHighlighted ? "#FFFFFF" : "#C0C0C0"}
-          strokeWidth={1}
-          style={{ transition: "stroke 0.3s ease" }}
+          stroke={active ? '#F9A8D4' : '#C0C0C0'}
+          strokeWidth={active ? 2 : 1}
+          style={{ transition: 'all 0.3s ease' }}
         />
         <line
           x1="20"
           y1="85"
           x2="106"
           y2="15"
-          stroke={isHighlighted ? "#C0C0C0" : "#858585"}
-          strokeWidth={1}
+          stroke={active ? '#EC4899' : '#858585'}
+          strokeWidth={active ? 2 : 1}
           strokeDasharray="3 3"
-          style={{ transition: "stroke 0.3s ease" }}
+          style={{ transition: 'all 0.3s ease' }}
         />
       </svg>
+
       <div className="flex flex-col gap-3">
-        <h3 className="font-[Red_Hat_Display,sans-serif] text-[20px] leading-[26px] tracking-tight font-semibold uppercase text-[#FFFFFF]">
+        <h3
+          className={`font-[Red_Hat_Display,sans-serif] text-[20px] leading-[26px] tracking-tight font-semibold uppercase transition-colors duration-300 ${active ? 'text-[#F472B6]' : 'text-white'}`}
+        >
           PROPORTION
         </h3>
-        <p className="font-[Commissioner,sans-serif] text-[14px] leading-[20px] tracking-[0.15px] font-normal text-[#858585] text-balance">
+        <p className="font-[Commissioner,sans-serif] text-[14px] leading-[20px] tracking-[0.15px] text-[#858585] text-balance">
           How dimensions and relationships create architectural balance.
         </p>
       </div>

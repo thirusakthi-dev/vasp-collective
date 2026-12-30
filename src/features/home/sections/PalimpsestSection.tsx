@@ -104,7 +104,7 @@ export function PalimpsestSection() {
         </div>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-12">
+      <div className="grid grid-cols-1 md:grid-cols-12 overflow-x-clip">
         <motion.div
           key="palimpsest-content"
           className="col-span-1 md:col-span-5 border-r border-[#303030] md:border-r-0 border-b border-[#303030] md:border-b-0 p-12 flex flex-col gap-8 min-w-0"

@@ -54,7 +54,7 @@ export function ContactInvitationSection() {
       viewport={{ once: true }}
       variants={sectionVariants}
     >
-      <div className="grid grid-cols-1 md:grid-cols-12 items-center">
+      <div className="grid grid-cols-1 md:grid-cols-12 items-center overflow-x-clip">
         <motion.div
           key="correspondence-content"
           className="col-span-1 md:col-span-8 px-12 py-16 border-r border-[#303030] md:border-r-0 border-b border-[#303030] md:border-b-0 flex flex-col gap-10 min-w-0"

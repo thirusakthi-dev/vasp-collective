@@ -1,13 +1,3 @@
-/**
- * Animation variants for the Design Language section diagrams.
- * Each diagram has a distinct, restrained architectural animation identity.
- *
- * - Volume: geometric planes reveal through a controlled scale transition
- * - Axis: axis lines draw progressively using SVG stroke animation
- * - Space: inner void reveals through a fill/clip transition
- * - Proportion: geometric elements assemble with a controlled transform
- */
-
 export const sectionVariants = {
   hidden: { opacity: 0 },
   visible: {
@@ -16,7 +6,6 @@ export const sectionVariants = {
   },
 };
 
-// Volume: scale up from 0.9 to 1 (uniform scale of geometric planes)
 export const volumeVariants = {
   hidden: { opacity: 0, scale: 0.9 },
   visible: {
@@ -26,17 +15,15 @@ export const volumeVariants = {
   },
 };
 
-// Axis: draw axis lines progressively using SVG strokeDasharray
 export const axisVariants = {
-  hidden: { opacity: 0, strokeDasharray: "0, 1000" },
+  hidden: { opacity: 0, y: 8 },
   visible: {
     opacity: 1,
-    strokeDasharray: "1000, 1000",
+    y: 0,
     transition: { duration: 0.8, delay: 0.1 },
   },
 };
 
-// Space: inner void reveals through fill transition (transparent to black)
 export const spaceVariants = {
   hidden: { opacity: 0 },
   visible: {
@@ -45,7 +32,6 @@ export const spaceVariants = {
   },
 };
 
-// Proportion: geometric elements assemble with scale transform (0.8 to 1)
 export const proportionVariants = {
   hidden: { opacity: 0, scale: 0.8 },
   visible: {
