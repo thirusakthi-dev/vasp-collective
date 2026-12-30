@@ -1,0 +1,406 @@
+"use client";
+
+import { motion, cubicBezier } from "framer-motion";
+
+interface AxonometricIllustrationProps {
+  /** When true, architectural layers separate along their axes. */
+  exploded: boolean;
+  /** When true, all motion is disabled per user preference. */
+  reducedMotion: boolean;
+}
+
+/**
+ * AxonometricIllustration — Architectural axonometric SVG composition.
+ *
+ * Owns the layered SVG markup and the explode/assemble interaction.
+ * Each layer group (plinth, core, beams, roof) translates independently
+ * along its architectural axis when `exploded` is true.
+ *
+ * Entrance animation:
+ * - On first page load, layers render in an exploded state (`initial`).
+ * - They then smoothly assemble into their original positions (`animate`).
+ * - Plays once per page load via Framer Motion's `initial`/`animate`.
+ * - Never replays on scroll or re-render.
+ *
+ * Hover behaviour:
+ * - Individual layers highlight on pointer hover or keyboard focus.
+ * - Highlight changes appearance only (stroke/fill/opacity) — never geometry.
+ * - Layers remain in their exact original positions during hover.
+ * - Glowing particles emit from the hovered layer and drift outward.
+ * - Keyboard focus highlights each layer when tabbed to (tabIndex + focus styles).
+ * - prefers-reduced-motion disables moving particles; static glow applies instead.
+ */
+export function AxonometricIllustration({
+  exploded,
+  reducedMotion,
+}: AxonometricIllustrationProps) {
+  // Explode transforms per layer — architectural axes only
+  const explodeTransform = {
+    plinth: "translateY(44px)",
+    core: "translateY(-30px)",
+    beams: "translateX(28px)",
+    roof: "translateY(-44px)",
+    markers: "translateY(-10px)",
+  } as const;
+
+  const isReduced = reducedMotion;
+
+  const layerInitial = (key: keyof typeof explodeTransform) => ({
+    opacity: isReduced ? 1 : 0,
+    scale: isReduced ? 1 : 0.85,
+    transform: isReduced ? "none" : explodeTransform[key],
+  });
+
+  const layerAnimate = (key: keyof typeof explodeTransform) => ({
+    opacity: 1,
+    scale: 1,
+    transform: isReduced || !exploded ? "none" : explodeTransform[key],
+    transition: isReduced
+      ? { duration: 0 }
+      : { duration: 0.5, ease: cubicBezier(0.22, 1, 0.36, 1) },
+  });
+
+  return (
+    <>
+      <style>{`
+        /* Shared: disable transitions under reduced motion */
+        @media (prefers-reduced-motion: reduce) {
+          .axon-layer-plinth:hover *,
+          .axon-layer-plinth:focus-within *,
+          .axon-layer-core:hover *,
+          .axon-layer-core:focus-within *,
+          .axon-layer-beams:hover *,
+          .axon-layer-beams:focus-within *,
+          .axon-layer-roof:hover *,
+          .axon-layer-roof:focus-within *,
+          .axon-layer-markers:hover *,
+          .axon-layer-markers:focus-within * {
+            transition: none !important;
+          }
+        }
+
+        /* Layer 1: Plinth & Foundation — hover highlight + particles */
+        .axon-layer-plinth:hover polygon,
+        .axon-layer-plinth:focus-within polygon,
+        .axon-layer-plinth:hover line,
+        .axon-layer-plinth:focus-within line {
+          transition: fill 0.3s ease, stroke 0.3s ease;
+        }
+        .axon-layer-plinth:hover polygon,
+        .axon-layer-plinth:focus-within polygon {
+          fill: #1A1A1A;
+          stroke: #C0C0C0;
+        }
+        .axon-layer-plinth:hover line,
+        .axon-layer-plinth:focus-within line {
+          stroke: #C0C0C0;
+        }
+        .axon-layer-plinth:hover text,
+        .axon-layer-plinth:focus-within text {
+          fill: #C0C0C0;
+          transition: fill 0.3s ease;
+        }
+        .axon-layer-plinth:hover .particle,
+        .axon-layer-plinth:focus-within .particle {
+          animation: particle-drift-plinth 1.4s ease-out forwards;
+        }
+
+        /* Layer 2: Central Void & Structural Planes — hover highlight + particles */
+        .axon-layer-core:hover polygon,
+        .axon-layer-core:focus-within polygon,
+        .axon-layer-core:hover line,
+        .axon-layer-core:focus-within line {
+          transition: fill 0.3s ease, stroke 0.3s ease;
+        }
+        .axon-layer-core:hover polygon,
+        .axon-layer-core:focus-within polygon {
+          fill: #4A4A4A;
+          stroke: #FFFFFF;
+        }
+        .axon-layer-core:hover line,
+        .axon-layer-core:focus-within line {
+          stroke: #FFFFFF;
+        }
+        .axon-layer-core:hover .particle,
+        .axon-layer-core:focus-within .particle {
+          animation: particle-drift-core 1.4s ease-out forwards;
+        }
+
+        /* Layer 3: Structural Beams — hover highlight + particles */
+        .axon-layer-beams:hover polygon,
+        .axon-layer-beams:focus-within polygon,
+        .axon-layer-beams:hover line,
+        .axon-layer-beams:focus-within line {
+          transition: stroke 0.3s ease;
+        }
+        .axon-layer-beams:hover polygon,
+        .axon-layer-beams:focus-within polygon {
+          stroke: #FFFFFF;
+        }
+        .axon-layer-beams:hover line,
+        .axon-layer-beams:focus-within line {
+          stroke: #C0C0C0;
+        }
+        .axon-layer-beams:hover .particle,
+        .axon-layer-beams:focus-within .particle {
+          animation: particle-drift-beams 1.4s ease-out forwards;
+        }
+
+        /* Layer 4: Cantilevered Roof Slab — hover highlight + particles */
+        .axon-layer-roof:hover polygon,
+        .axon-layer-roof:focus-within polygon,
+        .axon-layer-roof:hover line,
+        .axon-layer-roof:focus-within line {
+          transition: fill 0.3s ease, stroke 0.3s ease;
+        }
+        .axon-layer-roof:hover polygon,
+        .axon-layer-roof:focus-within polygon {
+          fill: #1A1A1A;
+          stroke: #FFFFFF;
+        }
+        .axon-layer-roof:hover line,
+        .axon-layer-roof:focus-within line {
+          stroke: #FFFFFF;
+        }
+        .axon-layer-roof:hover .particle,
+        .axon-layer-roof:focus-within .particle {
+          animation: particle-drift-roof 1.4s ease-out forwards;
+        }
+
+        /* Technical Callout Markers — hover highlight + particles */
+        .axon-layer-markers:hover circle,
+        .axon-layer-markers:focus-within circle,
+        .axon-layer-markers:hover line,
+        .axon-layer-markers:focus-within line,
+        .axon-layer-markers:hover text,
+        .axon-layer-markers:focus-within text {
+          opacity: 0.8;
+          transition: opacity 0.3s ease;
+        }
+        .axon-layer-markers:hover .particle,
+        .axon-layer-markers:focus-within .particle {
+          animation: particle-drift-markers 1.4s ease-out forwards;
+        }
+
+        /* Particle keyframes — architectural dust drifting outward */
+        @keyframes particle-drift-plinth {
+          0% { opacity: 0.6; transform: translate(0, 0) scale(1); }
+          100% { opacity: 0; transform: translate(-12px, 12px) scale(1.6); }
+        }
+        @keyframes particle-drift-core {
+          0% { opacity: 0.6; transform: translate(0, 0) scale(1); }
+          100% { opacity: 0; transform: translate(0, -14px) scale(1.6); }
+        }
+        @keyframes particle-drift-beams {
+          0% { opacity: 0.6; transform: translate(0, 0) scale(1); }
+          100% { opacity: 0; transform: translate(14px, 0) scale(1.6); }
+        }
+        @keyframes particle-drift-roof {
+          0% { opacity: 0.6; transform: translate(0, 0) scale(1); }
+          100% { opacity: 0; transform: translate(0, -14px) scale(1.6); }
+        }
+        @keyframes particle-drift-markers {
+          0% { opacity: 0.6; transform: translate(0, 0) scale(1); }
+          100% { opacity: 0; transform: translate(12px, -6px) scale(1.6); }
+        }
+
+        /* Reduced motion: static glow instead of moving particles */
+        @media (prefers-reduced-motion: reduce) {
+          .axon-layer-plinth:hover .particle,
+          .axon-layer-plinth:focus-within .particle,
+          .axon-layer-core:hover .particle,
+          .axon-layer-core:focus-within .particle,
+          .axon-layer-beams:hover .particle,
+          .axon-layer-beams:focus-within .particle,
+          .axon-layer-roof:hover .particle,
+          .axon-layer-roof:focus-within .particle,
+          .axon-layer-markers:hover .particle,
+          .axon-layer-markers:focus-within .particle {
+            animation: none !important;
+            opacity: 0.35;
+          }
+        }
+      `}</style>
+
+      <svg
+        id="hero-axon-svg"
+        viewBox="0 0 680 560"
+        className="w-full h-auto max-h-[400px] md:max-h-[480px] lg:max-h-[520px]"
+        role="img"
+        aria-label="Axonometric architectural structure with layered volumes, central void, structural planes, and cantilevered roof"
+      >
+        {/* Base Drafting Axis Grid */}
+        <g stroke="#303030" strokeWidth={1}>
+          <motion.line
+            key="grid-1"
+            initial={{ opacity: isReduced ? 1 : 0, scale: isReduced ? 1 : 0.85 }}
+            animate={layerAnimate("plinth")}
+            x1="40"
+            y1="280"
+            x2="640"
+            y2="280"
+            strokeDasharray="4 4"
+          />
+          <motion.line
+            key="grid-2"
+            initial={{ opacity: isReduced ? 1 : 0, scale: isReduced ? 1 : 0.85 }}
+            animate={layerAnimate("core")}
+            transition={{ delay: 0.08 }}
+            x1="340"
+            y1="30"
+            x2="340"
+            y2="530"
+            strokeDasharray="4 4"
+          />
+          <motion.line
+            key="grid-3"
+            initial={{ opacity: isReduced ? 1 : 0, scale: isReduced ? 1 : 0.85 }}
+            animate={layerAnimate("beams")}
+            transition={{ delay: 0.16 }}
+            x1="100"
+            y1="440"
+            x2="580"
+            y2="120"
+          />
+          <motion.line
+            key="grid-4"
+            initial={{ opacity: isReduced ? 1 : 0, scale: isReduced ? 1 : 0.85 }}
+            animate={layerAnimate("roof")}
+            transition={{ delay: 0.24 }}
+            x1="100"
+            y1="120"
+            x2="580"
+            y2="440"
+          />
+        </g>
+
+        {/* Layer 1: Plinth & Foundation */}
+        <motion.g
+          key="layer-plinth"
+          initial={layerInitial("plinth")}
+          animate={layerAnimate("plinth")}
+          tabIndex={0}
+          className="axon-layer axon-layer-plinth"
+          role="group"
+          aria-label="Plinth and foundation layer"
+        >
+          {/* Particles — pointer-events none so they never intercept interaction */}
+          <g className="particles" style={{ pointerEvents: "none" }}>
+            <circle className="particle" cx="240" cy="360" r="1" fill="#C0C0C0" opacity="0" />
+            <circle className="particle" cx="340" cy="380" r="1" fill="#C0C0C0" opacity="0" />
+            <circle className="particle" cx="440" cy="360" r="1" fill="#C0C0C0" opacity="0" />
+          </g>
+          <polygon
+            points="340,470 540,365 340,260 140,365"
+            fill="#0A0A0A"
+            stroke="#858585"
+            strokeWidth={1.2}
+          />
+          <polygon points="140,365 340,470 340,492 140,387" fill="#000000" stroke="#858585" strokeWidth={1} />
+          <polygon points="340,470 540,365 540,387 340,492" fill="#303030" stroke="#858585" strokeWidth={1} />
+          <line x1="125" y1="375" x2="325" y2="480" stroke="#C0C0C0" strokeWidth={0.75} />
+          <text x="195" y="455" fill="#858585" fontFamily="Red Hat Mono, monospace" fontSize={10}>
+            24,000 MM
+          </text>
+        </motion.g>
+
+        {/* Layer 2: Central Void & Structural Planes */}
+        <motion.g
+          key="layer-core"
+          initial={layerInitial("core")}
+          animate={layerAnimate("core")}
+          tabIndex={0}
+          className="axon-layer axon-layer-core"
+          role="group"
+          aria-label="Central void and structural planes layer"
+        >
+          <g className="particles" style={{ pointerEvents: "none" }}>
+            <circle className="particle" cx="290" cy="280" r="1" fill="#C0C0C0" opacity="0" />
+            <circle className="particle" cx="390" cy="280" r="1" fill="#C0C0C0" opacity="0" />
+            <circle className="particle" cx="340" cy="320" r="1" fill="#C0C0C0" opacity="0" />
+          </g>
+          <polygon points="240,310 340,258 340,148 240,200" fill="#303030" stroke="#C0C0C0" strokeWidth={1.2} />
+          <polygon points="270,280 315,256 315,190 270,214" fill="#000000" stroke="#FFFFFF" strokeWidth={1} />
+          <polygon points="390,340 465,300 465,190 390,230" fill="#0A0A0A" stroke="#FFFFFF" strokeWidth={1.2} />
+          <polygon points="465,300 500,318 500,208 465,190" fill="#303030" stroke="#C0C0C0" strokeWidth={1} />
+          <line x1="200" y1="260" x2="490" y2="260" stroke="#C0C0C0" strokeWidth={0.8} strokeDasharray="6 3" />
+        </motion.g>
+
+        {/* Layer 3: Structural Beams */}
+        <motion.g
+          key="layer-beams"
+          initial={layerInitial("beams")}
+          animate={layerAnimate("beams")}
+          tabIndex={0}
+          className="axon-layer axon-layer-beams"
+          role="group"
+          aria-label="Structural beams layer"
+        >
+          <g className="particles" style={{ pointerEvents: "none" }}>
+            <circle className="particle" cx="230" cy="220" r="1" fill="#C0C0C0" opacity="0" />
+            <circle className="particle" cx="340" cy="200" r="1" fill="#C0C0C0" opacity="0" />
+            <circle className="particle" cx="440" cy="220" r="1" fill="#C0C0C0" opacity="0" />
+          </g>
+          <polygon points="180,235 380,130 490,188 290,293" fill="none" stroke="#C0C0C0" strokeWidth={1.5} />
+          <line x1="230" y1="209" x2="340" y2="267" stroke="#858585" strokeWidth={1} />
+          <line x1="280" y1="183" x2="390" y2="241" stroke="#858585" strokeWidth={1} />
+          <line x1="330" y1="157" x2="440" y2="215" stroke="#858585" strokeWidth={1} />
+          <polygon points="340,267 520,172 520,184 340,279" fill="#C0C0C0" stroke="#FFFFFF" strokeWidth={1} />
+        </motion.g>
+
+        {/* Layer 4: Cantilevered Roof Slab with Central Void */}
+        <motion.g
+          key="layer-roof"
+          initial={layerInitial("roof")}
+          animate={layerAnimate("roof")}
+          tabIndex={0}
+          className="axon-layer axon-layer-roof"
+          role="group"
+          aria-label="Cantilevered roof slab layer"
+        >
+          <g className="particles" style={{ pointerEvents: "none" }}>
+            <circle className="particle" cx="265" cy="130" r="1" fill="#C0C0C0" opacity="0" />
+            <circle className="particle" cx="340" cy="110" r="1" fill="#C0C0C0" opacity="0" />
+            <circle className="particle" cx="415" cy="130" r="1" fill="#C0C0C0" opacity="0" />
+          </g>
+          <polygon points="160,185 370,75 530,158 320,268" fill="#0A0A0A" stroke="#FFFFFF" strokeWidth={1.5} />
+          <polygon points="160,185 320,268 320,282 160,199" fill="#303030" stroke="#FFFFFF" strokeWidth={1} />
+          <polygon points="320,268 530,158 530,172 320,282" fill="#000000" stroke="#FFFFFF" strokeWidth={1} />
+          <polygon points="295,170 365,133 415,159 345,196" fill="#000000" stroke="#C0C0C0" strokeWidth={1.2} />
+          <line x1="345" y1="196" x2="345" y2="265" stroke="#FFFFFF" strokeWidth={0.75} strokeDasharray="2 3" />
+        </motion.g>
+
+        {/* Technical Callout Markers */}
+        <motion.g
+          key="callout-markers"
+          initial={layerInitial("markers")}
+          animate={layerAnimate("markers")}
+          tabIndex={0}
+          className="axon-layer axon-layer-markers"
+          role="group"
+          aria-label="Technical callout markers layer"
+          fill="#C0C0C0"
+          fontFamily="Red Hat Mono, monospace"
+          fontSize={10}
+        >
+          <g className="particles" style={{ pointerEvents: "none" }}>
+            <circle className="particle" cx="370" cy="75" r="1" fill="#C0C0C0" opacity="0" />
+            <circle className="particle" cx="345" cy="196" r="1" fill="#C0C0C0" opacity="0" />
+            <circle className="particle" cx="500" cy="318" r="1" fill="#C0C0C0" opacity="0" />
+          </g>
+          <circle cx="370" cy="75" r="3" fill="#FFFFFF" />
+          <line x1="370" y1="75" x2="420" y2="50" stroke="#858585" strokeWidth={1} />
+          <text x="426" y="53">01 // CANTILEVERED ROOF</text>
+
+          <circle cx="345" cy="196" r="3" fill="#C0C0C0" />
+          <line x1="345" y1="196" x2="120" y2="120" stroke="#858585" strokeWidth={1} />
+          <text x="36" y="114">02 // CENTRAL VOID</text>
+
+          <circle cx="500" cy="318" r="3" fill="#FFFFFF" />
+          <line x1="500" y1="318" x2="555" y2="340" stroke="#858585" strokeWidth={1} />
+          <text x="530" y="356">03 // STRUCTURAL PLANE</text>
+        </motion.g>
+      </svg>
+    </>
+  );
+}

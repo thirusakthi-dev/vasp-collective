@@ -1,0 +1,231 @@
+@import url('https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@400;500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Commissioner:wght@300;400;500&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Red+Hat+Mono:wght@300;400;500&display=swap');
+
+@import 'tailwindcss';
+@import '../styles/tokens.css';
+@import '../styles/typography.css';
+@import '../styles/drafting.css';
+
+/* ========================================
+   Global Variables
+======================================== */
+
+:root {
+  --background: #ffffff;
+  --foreground: #000000;
+
+  color-scheme: light;
+  scroll-behavior: smooth;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* ========================================
+   Reset & Box Sizing
+======================================== */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  min-height: 100%;
+  scroll-behavior: smooth;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+body {
+  min-height: 100vh;
+  margin: 0;
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-body);
+  font-feature-settings: 'tnum' 1;
+  text-rendering: optimizeLegibility;
+}
+
+/* ========================================
+   Links
+======================================== */
+
+a {
+  color: inherit;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+/* ========================================
+   Buttons & Interactive Controls
+======================================== */
+
+button,
+[role='button'],
+input[type='button'],
+input[type='submit'],
+input[type='reset'],
+select,
+summary {
+  cursor: pointer;
+}
+
+button:disabled,
+button[aria-disabled='true'],
+[role='button'][aria-disabled='true'],
+input:disabled,
+select:disabled {
+  cursor: not-allowed;
+}
+
+/* Keep natural text cursors in editable fields */
+
+input,
+textarea,
+[contenteditable='true'] {
+  cursor: text;
+}
+
+input[type='checkbox'],
+input[type='radio'],
+input[type='range'] {
+  cursor: pointer;
+}
+
+/* ========================================
+   Focus & Accessibility
+======================================== */
+
+:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 4px;
+}
+
+:focus:not(:focus-visible) {
+  outline: none;
+}
+
+::selection {
+  background: #000000;
+  color: #ffffff;
+}
+
+/* ========================================
+   SVG
+======================================== */
+
+/* SVGs should not introduce unexpected interaction */
+
+svg {
+  display: block;
+  max-width: 100%;
+}
+
+/* SVGs inside interactive elements should not block clicks */
+
+a svg,
+button svg,
+[role='button'] svg {
+  pointer-events: none;
+}
+
+/* ========================================
+   Images & Media
+======================================== */
+
+img,
+picture,
+video,
+canvas {
+  display: block;
+  max-width: 100%;
+}
+
+img {
+  height: auto;
+}
+
+img[draggable='false'] {
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
+/* ========================================
+   Forms
+======================================== */
+
+input,
+textarea,
+select,
+button {
+  font: inherit;
+}
+
+textarea {
+  resize: vertical;
+}
+
+button {
+  color: inherit;
+}
+
+/* ========================================
+   Lists & Text
+======================================== */
+
+ul,
+ol {
+  padding: 0;
+  margin: 0;
+}
+
+p {
+  margin-top: 0;
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  margin-top: 0;
+}
+
+/* ========================================
+   Tables
+======================================== */
+
+table {
+  border-collapse: collapse;
+  border-spacing: 0;
+}
+
+/* ========================================
+   Motion Preferences
+======================================== */
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* ========================================
+   Mobile Tap Behavior
+======================================== */
+
+a,
+button,
+input,
+select,
+textarea {
+  -webkit-tap-highlight-color: transparent;
+}

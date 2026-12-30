@@ -1,0 +1,60 @@
+/* VASP Collective — Drafting & Layout */
+/* Architectural drawing and drafting-sheet visual language */
+
+/* Drafting grid overlay — 120px module grid */
+.drafting-grid-overlay {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 40;
+  background-image:
+    linear-gradient(to right, rgba(192, 192, 192, 0.08) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(192, 192, 192, 0.08) 1px, transparent 1px);
+  background-size: 120px 120px;
+  opacity: 0;
+  transition: opacity 420ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.drafting-grid-overlay.visible {
+  opacity: 1;
+}
+
+/* Section container — max width 1920px, centered */
+.vasp-section-frame {
+  max-width: 1920px;
+  margin: 0 auto;
+  width: 100%;
+}
+
+/* Thin 1px dividers */
+.vasp-divider-black {
+  border: 1px solid var(--vasp-black);
+}
+
+.vasp-divider-outline {
+  border: 1px solid var(--vasp-silver);
+}
+
+.vasp-divider-graphite {
+  border: 1px solid var(--vasp-graphite);
+}
+
+.vasp-divider-muted {
+  border: 1px solid var(--vasp-muted-grey);
+}
+
+/* Square corners — override any rounding */
+.vasp-square {
+  border-radius: 0;
+}
+
+/* Smooth scrolling */
+html {
+  scroll-behavior: smooth;
+}
+
+/* Selection styling */
+::selection {
+  background: var(--vasp-white);
+  color: var(--vasp-black);
+}

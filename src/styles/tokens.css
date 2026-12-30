@@ -1,0 +1,48 @@
+/* VASP Collective — Design Tokens */
+/* Architectural drafting visual language — black and white only */
+
+/* Colours — raw material palette */
+:root {
+  --vasp-black: #000000;
+  --vasp-near-black: #0A0A0A;
+  --vasp-graphite: #303030;
+  --vasp-silver: #C0C0C0;
+  --vasp-muted-grey: #858585;
+  --vasp-orange: #FF8A3C;
+  --vasp-white: #FFFFFF;
+}
+
+/* Colours — semantic (light context default) */
+:root {
+  --vasp-background: var(--vasp-white);
+  --vasp-foreground: var(--vasp-black);
+  --vasp-surface: var(--vasp-near-black);
+  --vasp-surface-container: var(--vasp-black);
+  --vasp-muted: var(--vasp-muted-grey);
+  --vasp-border: var(--vasp-graphite);
+  --vasp-border-outline: var(--vasp-silver);
+  --vasp-inverse: var(--vasp-white);
+  --vasp-on-surface: var(--vasp-white);
+}
+
+/* Spacing — architectural module system */
+:root {
+  --vasp-unit-xs: 4px;
+  --vasp-unit-sm: 8px;
+  --vasp-unit-md: 16px;
+  --vasp-unit-lg: 24px;
+  --vasp-unit-xl: 32px;
+  --vasp-module-sm: 48px;
+  --vasp-module-md: 64px;
+  --vasp-module-lg: 96px;
+  --vasp-section-gap: 128px;
+  --vasp-frame-margin: 48px;
+}
+
+/* Layout */
+:root {
+  --vasp-max-width: 1920px;
+  --vasp-divider: 1px solid var(--vasp-graphite);
+  --vasp-divider-outline: 1px solid var(--vasp-silver);
+  --vasp-divider-muted: 1px solid var(--vasp-muted-grey);
+}

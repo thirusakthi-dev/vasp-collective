@@ -1,0 +1,124 @@
+/* VASP Collective — Typography */
+/* Red Hat Display: headings & display */
+/* Commissioner: body */
+/* Red Hat Mono: technical labels, coordinates, annotations */
+
+:root {
+  --font-display: "Red Hat Display", sans-serif;
+  --font-body: "Commissioner", sans-serif;
+  --font-label: "Red Hat Mono", monospace;
+}
+
+/* Display typography — headings */
+.vasp-display-xl {
+  font-family: var(--font-display);
+  font-size: 88px;
+  line-height: 84px;
+  letter-spacing: -2.6px;
+  font-weight: 700;
+}
+
+.vasp-display-lg {
+  font-family: var(--font-display);
+  font-size: 64px;
+  line-height: 64px;
+  letter-spacing: -1.6px;
+  font-weight: 700;
+}
+
+.vasp-display-md {
+  font-family: var(--font-display);
+  font-size: 48px;
+  line-height: 50px;
+  letter-spacing: -1px;
+  font-weight: 600;
+}
+
+/* Headline typography */
+.vasp-headline-lg {
+  font-family: var(--font-display);
+  font-size: 36px;
+  line-height: 42px;
+  letter-spacing: -0.5px;
+  font-weight: 600;
+}
+
+.vasp-headline-md {
+  font-family: var(--font-display);
+  font-size: 24px;
+  line-height: 30px;
+  letter-spacing: -0.2px;
+  font-weight: 500;
+}
+
+/* Title typography */
+.vasp-title-lg {
+  font-family: var(--font-display);
+  font-size: 20px;
+  line-height: 26px;
+  letter-spacing: 0px;
+  font-weight: 500;
+}
+
+/* Body typography */
+.vasp-body-lg {
+  font-family: var(--font-body);
+  font-size: 18px;
+  line-height: 28px;
+  letter-spacing: 0px;
+  font-weight: 400;
+}
+
+.vasp-body-md {
+  font-family: var(--font-body);
+  font-size: 15px;
+  line-height: 24px;
+  letter-spacing: 0.15px;
+  font-weight: 400;
+}
+
+/* Label typography — technical */
+.vasp-label-lg {
+  font-family: var(--font-label);
+  font-size: 13px;
+  line-height: 18px;
+  letter-spacing: 1px;
+  font-weight: 500;
+}
+
+.vasp-label-md {
+  font-family: var(--font-label);
+  font-size: 12px;
+  line-height: 16px;
+  letter-spacing: 1.3px;
+  font-weight: 400;
+}
+
+.vasp-label-sm {
+  font-family: var(--font-label);
+  font-size: 12px;
+  line-height: 14px;
+  letter-spacing: 1.6px;
+  font-weight: 400;
+}
+
+/* Index numbers — large numerical identifiers */
+.vasp-index-num {
+  font-family: var(--font-label);
+  font-size: 72px;
+  line-height: 72px;
+  letter-spacing: -2.8px;
+  font-weight: 300;
+  tabular-nums: true;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Utility: uppercase */
+.vasp-uppercase {
+  text-transform: uppercase;
+}
+
+/* Utility: tabular numerals */
+.vasp-tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
