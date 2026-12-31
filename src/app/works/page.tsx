@@ -1,12 +1,31 @@
+import type { Metadata } from 'next';
 import { WorksPage } from '@/features/works/WorksPage';
-import { buildMetadata } from '@/shared/lib/seo';
 
-export const metadata = buildMetadata({
-  title: 'Works',
-  description:
-    'Explore the VASP Collective architectural archive. Spatial studies, conceptual pavilions and material experiments exploring volume, axis, space and proportion.',
-  canonical: 'https://vaspcollective.com/works',
-});
+const title = 'Architectural Works | VASP Collective';
+const description =
+  'Browse VASP Collective’s archive of conceptual architectural studies, spatial explorations and material experiments.';
+
+export const metadata: Metadata = {
+  title: { absolute: title },
+  description,
+  alternates: {
+    canonical: '/works',
+  },
+  openGraph: {
+    title,
+    description,
+    url: '/works',
+    siteName: 'VASP Collective',
+    type: 'website',
+    images: ['/images/vertical-void-atrium.png'],
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title,
+    description,
+    images: ['/images/vertical-void-atrium.png'],
+  },
+};
 
 /**
  * Works route — architectural archive page.

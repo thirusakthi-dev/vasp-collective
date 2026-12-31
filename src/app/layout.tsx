@@ -3,7 +3,7 @@ import { Red_Hat_Display, Commissioner, Red_Hat_Mono } from 'next/font/google';
 import './globals.css';
 import { SiteHeader } from '@/shared/components/layout/SiteHeader';
 import { SiteFooter } from '@/shared/components/layout/SiteFooter';
-import { SITE_URL, BRAND, DEFAULT_TITLE, DEFAULT_DESCRIPTION, TITLE_TEMPLATE, OPEN_GRAPH, TWITTER } from '@/config/seo';
+import { SITE_URL, DEFAULT_TITLE, DEFAULT_DESCRIPTION, TITLE_TEMPLATE } from '@/config/seo';
 import { organizationJsonLd } from '@/shared/lib/seo';
 
 const redHatDisplay = Red_Hat_Display({
@@ -31,26 +31,10 @@ export const metadata: Metadata = {
     default: DEFAULT_TITLE,
   },
   description: DEFAULT_DESCRIPTION,
-  authors: [{ name: BRAND.founder, url: SITE_URL }],
-  creator: BRAND.founder,
-  publisher: BRAND.name,
-  openGraph: {
-    ...OPEN_GRAPH,
-    title: DEFAULT_TITLE,
-    description: DEFAULT_DESCRIPTION,
-    url: SITE_URL,
-    siteName: BRAND.name,
-    locale: 'en_IN',
-    type: 'website',
-  },
-  twitter: {
-    card: TWITTER.card,
-    creator: TWITTER.creator,
-    title: DEFAULT_TITLE,
-    description: DEFAULT_DESCRIPTION,
-  },
-  alternates: {
-    canonical: SITE_URL,
+  applicationName: 'VASP Collective',
+  robots: {
+    index: true,
+    follow: true,
   },
 };
 
