@@ -5,7 +5,7 @@ import {
   getAllProjects,
   getProject,
 } from "@/features/project-detail/data/project-detail";
-import { buildProjectMetadata, creativeWorkJsonLd } from "@/shared/lib/seo";
+import { creativeWorkJsonLd } from "@/shared/lib/seo";
 
 /**
  * Project Detail route — individual architectural case study.
@@ -28,21 +28,43 @@ export async function generateMetadata(
   const project = getProject(slug);
 
   if (!project) {
-    // Return minimal metadata for invalid slugs so the page can still render
-    // the not-found UI without undefined metadata values.
     return {
-      title: "Project Not Found | VASP Collective",
+      title: { absolute: "Project Not Found | VASP Collective" },
       description: "The requested architectural study could not be found.",
-    } as Metadata;
+      robots: {
+        index: false,
+        follow: false,
+      },
+    };
   }
 
-  return buildProjectMetadata({
-    title: project.title,
-    description: project.description,
-    slug: project.slug,
-    image: project.image,
-    imageAlt: project.imageAlt,
-  });
+  const title = `${project.title} | VASP Collective`;
+  const description =
+    project.description ??
+    `${project.title} is a ${project.classification.toLowerCase()} by VASP Collective.`;
+  const url = `/works/${project.slug ?? project.id}`;
+
+  return {
+    title: { absolute: title },
+    description,
+    alternates: {
+      canonical: url,
+    },
+    openGraph: {
+      title,
+      description,
+      url,
+      siteName: "VASP Collective",
+      type: "article",
+      images: [project.image],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title,
+      description,
+      images: [project.image],
+    },
+  };
 }
 
 export const instant = false;

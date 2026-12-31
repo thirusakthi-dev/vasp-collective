@@ -1,7 +1,6 @@
 /**
- * Central SEO configuration for VASP Collective.
- * Single source of truth for brand metadata, production URL,
- * robots defaults, Open Graph defaults and Twitter metadata defaults.
+ * Site identity and global metadata defaults.
+ * Page-specific metadata is defined in each route.
  */
 
 /**
@@ -53,40 +52,3 @@ export const TITLE_TEMPLATE = "%s | VASP Collective";
  */
 export const DEFAULT_DESCRIPTION =
   "Architecture and spatial design practice based in Chennai, India, founded by Vishnu Varshith. Exploring volume, axis, space and proportion.";
-
-/**
- * Default Open Graph image (fallback when no page-specific image exists).
- * Uses an existing architectural project image as a temporary social preview.
- * Replace with a dedicated 1200×630 OG image before deployment.
- */
-export const DEFAULT_OG_IMAGE = {
-  url: `${SITE_URL}/images/cantilevered-pavilion.png`,
-  width: 1024,
-  height: 1024,
-  alt: "VASP Collective — Monolithic Pavilion architectural study",
-};
-
-/**
- * Default Twitter card metadata.
- */
-export const TWITTER = {
-  card: "summary_large_image",
-  creator: "@vaspcollective",
-} as const;
-
-/**
- * Default Open Graph metadata.
- */
-export const OPEN_GRAPH = {
-  type: "website" as const,
-  siteName: BRAND.name,
-  images: [DEFAULT_OG_IMAGE],
-};
-
-/**
- * Default robots configuration.
- */
-export const ROBOTS = {
-  index: true,
-  follow: true,
-} as const;

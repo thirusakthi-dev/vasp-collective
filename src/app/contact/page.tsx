@@ -1,16 +1,35 @@
+import type { Metadata } from "next";
 import { ContactPage } from "@/features/contact/ContactPage";
-import { buildMetadata } from "@/shared/lib/seo";
+
+const title = "Contact VASP Collective | Architecture & Spatial Design";
+const description =
+  "Contact VASP Collective in Chennai, India, to discuss an architectural or spatial design enquiry with the studio.";
+
+export const metadata: Metadata = {
+  title: { absolute: title },
+  description,
+  alternates: {
+    canonical: "/contact",
+  },
+  openGraph: {
+    title,
+    description,
+    url: "/contact",
+    siteName: "VASP Collective",
+    type: "website",
+    images: ["/images/architecture-light-concrete.png"],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title,
+    description,
+    images: ["/images/architecture-light-concrete.png"],
+  },
+};
 
 /**
  * Contact route — architectural enquiry page.
  */
-export const metadata = buildMetadata({
-  title: 'Contact',
-  description:
-    "Send an architectural enquiry to VASP Collective. Studio based in Chennai, India, founded by Vishnu Varshith.",
-  canonical: "https://vaspcollective.com/contact",
-});
-
 export default function ContactPageRoute() {
   return <ContactPage />;
 }
