@@ -34,7 +34,6 @@ export const metadata: Metadata = {
   authors: [{ name: BRAND.founder, url: SITE_URL }],
   creator: BRAND.founder,
   publisher: BRAND.name,
-  icons: {},
   openGraph: {
     ...OPEN_GRAPH,
     title: DEFAULT_TITLE,
