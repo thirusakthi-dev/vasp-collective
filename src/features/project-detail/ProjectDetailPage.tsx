@@ -36,7 +36,7 @@ export function ProjectDetailPage({ project }: ProjectDetailPageProps) {
       <ProjectIntroduction project={project} />
       <ProjectOverview project={project} />
       <DesignConcept project={project} />
-      {/* <DesignDevelopment project={project} /> */}
+      <DesignDevelopment project={project} />
       <VisualDocumentation project={project} />
       <ProjectClosing prev={prev} next={next} />
     </PageContainer>

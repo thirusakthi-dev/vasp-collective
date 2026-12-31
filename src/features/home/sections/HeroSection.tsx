@@ -133,14 +133,14 @@ export function HeroSection() {
               type="button"
               aria-pressed={exploded}
               onClick={toggleExplode}
-              className="group inline-flex w-fit max-w-full min-w-0 items-center gap-3 border border-[#14B8A6] bg-[#062B28] px-2 py-2 font-[Red_Hat_Mono,monospace] text-[10px] uppercase tracking-[1px] text-[#14B8A6] shadow-[0_0_12px_rgba(20,184,166,0.16)] transition-all duration-300 hover:border-[#2DD4BF] hover:bg-[#083A35] hover:shadow-[0_0_18px_rgba(20,184,166,0.3)]"
+              className="group inline-flex w-fit max-w-full min-w-0 items-center gap-3 border border-[#0F766E] bg-[#0F766E] px-2 py-2 font-[Red_Hat_Mono,monospace] text-[10px] uppercase tracking-[1px] text-[#FFFFFF] shadow-[0_0_12px_rgba(15,118,110,0.16)] transition-all duration-300 hover:border-[#14B8A6] hover:bg-[#14B8A6] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#14B8A6] focus-visible:ring-offset-2"
             >
               <Layers
-                className="h-3 w-3 shrink-0 text-[#14B8A6] transition-all duration-300 group-hover:text-[#2DD4BF] group-hover:drop-shadow-[0_0_6px_rgba(45,212,191,0.8)]"
+                className="h-3 w-3 shrink-0 text-[#FFFFFF]"
                 aria-hidden="true"
               />
 
-              <span className="text-[#14B8A6] transition-colors duration-300 group-hover:text-[#2DD4BF]">
+              <span className="text-[#FFFFFF]">
                 {exploded ? 'Assemble Axonometric' : 'Explode Axonometric'}
               </span>
             </button>
@@ -208,15 +208,18 @@ export function HeroSection() {
             <div className="flex w-full min-w-0 flex-col items-center justify-center gap-3 sm:flex-row sm:gap-4">
               <Link
                 href="/works"
-                className="inline-flex min-h-[48px] w-full items-center justify-center gap-4 border border-[#FFFFFF] bg-[#FFFFFF] px-5 py-3 font-[Red_Hat_Mono,monospace] text-[11px] tracking-[0.8px] text-[#000000] uppercase transition-colors duration-[180ms] hover:border-[#C0C0C0] hover:bg-[#C0C0C0] sm:w-auto"
+                className="inline-flex min-h-[48px] w-full items-center justify-center gap-4 border border-[#0F766E] bg-[#0F766E] px-5 py-3 font-[Red_Hat_Mono,monospace] text-[11px] tracking-[0.8px] text-[#FFFFFF] uppercase transition-colors duration-[180ms] hover:border-[#14B8A6] hover:bg-[#14B8A6] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#14B8A6] focus-visible:ring-offset-2 sm:w-auto"
               >
                 <span>EXPLORE WORKS</span>
-                <ArrowRight className="h-3 w-3 shrink-0" aria-hidden="true" />
+                <ArrowRight
+                  className="h-3 w-3 shrink-0 text-[#FFFFFF]"
+                  aria-hidden="true"
+                />
               </Link>
 
               <Link
                 href="/studio"
-                className="inline-flex min-h-[48px] w-full items-center justify-center border border-[#858585] bg-[#000000] px-5 py-3 font-[Red_Hat_Mono,monospace] text-[11px] tracking-[0.8px] text-[#FFFFFF] uppercase transition-colors duration-[180ms] hover:border-[#FFFFFF] hover:bg-[#303030] sm:w-auto"
+                className="inline-flex min-h-[48px] w-full items-center justify-center gap-4 border border-[var(--vasp-muted-grey)] px-5 py-3 font-[Red_Hat_Mono,monospace] text-[11px] tracking-[0.8px] text-[#FFFFFF] uppercase transition-colors duration-[180ms] hover:text-[#0F766E] hover:border-[#0F766E] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#14B8A6] focus-visible:ring-offset-2 sm:w-auto"
               >
                 <span>DISCOVER THE STUDIO</span>
               </Link>

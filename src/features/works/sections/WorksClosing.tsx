@@ -73,7 +73,7 @@ export function WorksClosing() {
         <div className="col-span-12 md:col-span-4 px-8 md:px-12 flex flex-col gap-6 items-start md:items-end justify-center min-w-0">
           <TextLink
             href={linkHref}
-            className="font-[Red_Hat_Mono,monospace] text-[13px] uppercase tracking-[1px] text-[var(--vasp-white)] hover:text-[var(--vasp-silver)] whitespace-nowrap shrink-0"
+            className="font-[Red_Hat_Mono,monospace] text-[13px] uppercase tracking-[1px] text-[var(--vasp-white)] hover:text-[#0F766E] whitespace-nowrap shrink-0"
           >
             {linkLabel}
           </TextLink>

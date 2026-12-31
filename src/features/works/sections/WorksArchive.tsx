@@ -81,6 +81,7 @@ export function WorksArchive() {
           <EmptyArchiveState
             heading={worksArchiveContent.emptyState.heading}
             description={worksArchiveContent.emptyState.description}
+            supportingDetail={worksArchiveContent.emptyState.supportingDetail}
             resetLabel={worksArchiveContent.emptyState.resetLabel}
             onReset={resetFilters}
           />

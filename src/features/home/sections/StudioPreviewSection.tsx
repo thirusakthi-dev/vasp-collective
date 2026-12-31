@@ -149,10 +149,13 @@ export function StudioPreviewSection() {
               height="460px"
               fallback={
                 <Building
-                  className="text-[36px] text-[#303030]"
+                  className="text-[36px] text-[#3B82F6]"
                   aria-hidden="true"
                 />
               }
+              label="STUDIO ARCHIVE"
+              subLabel="Interior documentation pending"
+              accentColor="#3B82F6"
             />
           </motion.figure>
         </motion.div>

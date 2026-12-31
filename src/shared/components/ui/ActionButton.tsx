@@ -34,11 +34,11 @@ export function ActionButton({
 
   const variants: Record<string, string> = {
     primary:
-      'bg-[var(--vasp-white)] text-[var(--vasp-black)] border border-[var(--vasp-white)] hover:bg-[var(--vasp-silver)] hover:border-[var(--vasp-silver)]',
+      'bg-[#0F766E] text-[#FFFFFF] border border-[#0F766E] hover:bg-[#14B8A6] hover:border-[#14B8A6] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#14B8A6] focus-visible:ring-offset-2',
     secondary:
-      'bg-[var(--vasp-black)] text-[var(--vasp-white)] border border-[var(--vasp-muted)] hover:border-[var(--vasp-white)] hover:bg-[var(--vasp-graphite)]',
+      'bg-transparent text-[var(--vasp-black)] border border-[var(--vasp-muted)] hover:text-[#0F766E] hover:border-[#0F766E] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#14B8A6] focus-visible:ring-offset-2',
     outline:
-      'bg-transparent text-[var(--vasp-black)] border border-[var(--vasp-muted)] hover:border-[var(--vasp-black)] hover:bg-[var(--vasp-black)] hover:text-[var(--vasp-white)]',
+      'bg-transparent text-[var(--vasp-black)] border border-[var(--vasp-muted)] hover:text-[#0F766E] hover:border-[#0F766E] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#14B8A6] focus-visible:ring-offset-2',
   };
 
   const classes = `${base} ${variants[variant]} ${className}`.trim();

@@ -1,12 +1,11 @@
 'use client';
 
-import { useState } from 'react';
 import Link from 'next/link';
 import { motion, cubicBezier, useReducedMotion } from 'framer-motion';
-import Image from 'next/image';
 import { TextLink } from '@/shared/components/ui/TextLink';
 import { CaptionChip } from '@/shared/components/ui/CaptionChip';
-import { Building } from 'lucide-react';
+import { ImageFallback } from '@/features/home/components/ImageFallback';
+import { Building, Beaker, Palette } from 'lucide-react';
 import { type WorkEntry } from '@/features/works/data/works';
 
 /**
@@ -53,84 +52,48 @@ const textVariants = {
 };
 
 /**
- * ImagePlaceholder — Modern architectural placeholder rendered when an
- * image fails to load. Shows a geometric drafting frame with a building
- * icon, matching the VASP monochrome aesthetic.
+ * Category-based fallback configuration for missing or failed images.
+ * Each category maps to a relevant Lucide icon, architectural label,
+ * supporting text, and restrained VASP accent color.
  */
-function ImagePlaceholder({ height }: { height: string }) {
-  return (
-    <div
-      className="w-full flex items-center justify-center border border-[var(--vasp-border-outline)] bg-[var(--vasp-near-black)]/[0.05]"
-      style={{ height }}
-    >
-      <div className="flex flex-col items-center gap-4 text-center">
-        <Building
-          className="text-[32px] text-[var(--vasp-muted-grey)]"
-          aria-hidden="true"
-        />
-        <span className="font-[Red_Hat_Mono,monospace] text-[11px] uppercase tracking-[1.6px] text-[var(--vasp-muted-grey)]">
-          IMAGE NOT AVAILABLE
-        </span>
-      </div>
-    </div>
-  );
-}
-
-/**
- * ArchiveImage — next/image without fill mode. Uses explicit width/height
- * for intrinsic aspect ratio and CSS object-fit:cover to fill the container.
- */
-function ArchiveImage({
-  src,
-  alt,
-  width,
-  height,
-  onError,
-}: {
-  src: string;
-  alt: string;
-  width: number;
-  height: number;
-  onError: () => void;
-}) {
-  return (
-    <Image
-      src={src}
-      alt={alt}
-      width={width}
-      height={height}
-      className="w-full h-full object-cover grayscale"
-      style={{ width: '100%', height: '100%', objectFit: 'cover' }}
-      loading="lazy"
-      onError={onError}
-    />
-  );
-}
+const CATEGORY_CONFIG: Record<string, { icon: React.ComponentType<{ className?: string }>; label: string; subLabel: string; accentColor: string }> = {
+  spatial: {
+    icon: Building,
+    label: 'SPATIAL COMPOSITION',
+    subLabel: 'Interior visual pending',
+    accentColor: '#8B5CF6',
+  },
+  experimental: {
+    icon: Beaker,
+    label: 'FORM EXPLORATION',
+    subLabel: 'Conceptual study pending',
+    accentColor: '#D97706',
+  },
+  conceptual: {
+    icon: Palette,
+    label: 'DESIGN INVESTIGATION',
+    subLabel: 'Visual reference pending',
+    accentColor: '#3B82F6',
+  },
+};
 
 export function ProjectEntry({ entry, layout }: ProjectEntryProps) {
   const reducedMotion = useReducedMotion();
-  const [hasError, setHasError] = useState(false);
-
-  // Image aspect dimensions (width x height) for intrinsic ratio.
-  // Mobile heights are applied via Tailwind classes on the container.
-  const imageDims =
-    layout === 'tall-image'
-      ? { width: 800, height: 1120 }
-      : { width: 1600, height: 1040 };
-
-  const mobileImageHeight = layout === 'tall-image' ? '320px' : '300px';
 
   const renderImage = () => {
-    if (hasError) {
-      return <ImagePlaceholder height={mobileImageHeight} />;
-    }
+    const config = CATEGORY_CONFIG[entry.category];
+    const Icon = config.icon;
+
     return (
-      <ArchiveImage
+      <ImageFallback
         src={entry.image}
         alt={entry.imageAlt}
-        width={imageDims.width}
-        height={imageDims.height}
-        onError={() => setHasError(true)}
+        height="100%"
+        className="w-full"
+        fallback={<Icon className="text-[32px]" aria-hidden="true" />}
+        label={config.label}
+        subLabel={config.subLabel}
+        accentColor={config.accentColor}
       />
     );
   };
@@ -281,19 +244,9 @@ export function ProjectEntry({ entry, layout }: ProjectEntryProps) {
           <div className="col-span-12 md:col-span-7 p-8 md:p-12 flex justify-center">
             <Link
               href={`/works/${entry.slug ?? entry.id}`}
-              className="block w-full max-w-[640px] border border-[var(--vasp-black)] overflow-hidden h-[280px] md:h-[440px]"
+              className="block w-full max-w-[640px] border border-[var(--vasp-black)] overflow-hidden relative h-[280px] md:h-[440px]"
             >
-              {hasError ? (
-                <ImagePlaceholder height="280px" />
-              ) : (
-                <ArchiveImage
-                  src={entry.image}
-                  alt={entry.imageAlt}
-                  width={imageDims.width}
-                  height={imageDims.height}
-                  onError={() => setHasError(true)}
-                />
-              )}
+              {renderImage()}
             </Link>
           </div>
         </>

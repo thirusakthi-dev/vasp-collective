@@ -13,7 +13,9 @@ import Image from "next/image";
  * The figure container receives an explicit height so that `fill`-mode
  * Next.js images render at the correct dimensions. When a `fallback` node
  * is provided, it is rendered centered inside the frame if the image fails
- * to load, preserving the container's dimensions and aspect ratio.
+ * to load or the src is missing, preserving the container's dimensions and
+ * aspect ratio. A short text label and optional accent color can be added
+ * to the fallback using the `label` and `accentColor` props.
  */
 export function ImageFrame({
   src,
@@ -23,6 +25,9 @@ export function ImageFrame({
   height = "460px",
   className = "",
   fallback,
+  label,
+  subLabel,
+  accentColor,
   loading = "lazy",
 }: {
   src: string;
@@ -32,9 +37,14 @@ export function ImageFrame({
   height?: string;
   className?: string;
   fallback?: React.ReactNode;
+  label?: string;
+  subLabel?: string;
+  accentColor?: string;
   loading?: "eager" | "lazy";
 }) {
-  const [hasError, setHasError] = useState(false);
+  const [hasError, setHasError] = useState<boolean>(
+    !src || src.trim() === ""
+  );
 
   return (
     <figure
@@ -53,8 +63,28 @@ export function ImageFrame({
         />
       )}
       {hasError && fallback && (
-        <div className="absolute inset-0 flex items-center justify-center">
-          {fallback}
+        <div className="absolute inset-0 flex items-center justify-center p-6">
+          <div
+            className="flex flex-col items-center gap-2 rounded-sm border border-[var(--vasp-muted-grey)]/40 bg-[var(--vasp-black)]/5 px-4 py-3"
+          >
+            {fallback}
+            {label && (
+              <span
+                className={`font-[Red_Hat_Mono,monospace] text-[11px] uppercase tracking-[1px] leading-none ${
+                  accentColor ? `text-[${accentColor}]` : "text-[var(--vasp-muted-grey)]"
+                }`}
+              >
+                {label}
+              </span>
+            )}
+            {subLabel && (
+              <span
+                className="font-[Red_Hat_Mono,monospace] text-[9px] tracking-[0.5px] leading-none text-[var(--vasp-muted-grey)]"
+              >
+                {subLabel}
+              </span>
+            )}
+          </div>
         </div>
       )}
       {caption || captionLabel && (

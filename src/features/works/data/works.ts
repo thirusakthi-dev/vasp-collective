@@ -66,6 +66,7 @@ export interface WorksArchiveContent {
   emptyState: {
     heading: string;
     description: string;
+    supportingDetail: string;
     resetLabel: string;
   };
 }
@@ -92,9 +93,10 @@ export const worksArchiveContent: WorksArchiveContent = {
     linkHref: "/studio",
   },
   emptyState: {
-    heading: "NO ARCHIVE ENTRIES IN THIS CLASSIFICATION YET.",
-    description: "Additional conceptual investigations are currently in preparation.",
-    resetLabel: "SHOW ALL STUDIES",
+    heading: "NO STUDIES IN THIS CATEGORY",
+    description: "This selection currently has no documented projects.",
+    supportingDetail: "Explore another discipline to discover our work.",
+    resetLabel: "VIEW ALL STUDIES",
   },
 };
 
@@ -124,6 +126,8 @@ export const workEntries: WorkEntry[] = projects.map((project) => {
         medium: "PHYSICAL MODEL",
         archiveRef: "DWG // PL-003",
       };
+    case "study-04":
+      return { ...base, category: "spatial", archiveRef: "DWG // PL-004" };
     default:
       return base;
   }

@@ -71,8 +71,8 @@ export function WorksFilter({ entries, onFilterChange }: WorksFilterProps) {
                     onClick={() => handleFilter(category.value)}
                     className={`relative shrink-0 whitespace-nowrap pb-2 font-[Red_Hat_Mono,monospace] text-[10px] sm:text-[11px] md:text-[12px] uppercase tracking-[1px] sm:tracking-[1.3px] transition-colors duration-[180ms] ease-[cubic-bezier(0.2,0,0,1)] ${
                       isActive
-                        ? 'text-[var(--vasp-white)] border-b border-[var(--vasp-white)]'
-                        : 'text-[var(--vasp-muted-grey)] hover:text-[var(--vasp-white)]'
+                        ? 'text-[#0F766E] border-b border-[#0F766E]'
+                        : 'text-[var(--vasp-muted-grey)] hover:text-[#0F766E]'
                     }`}
                   >
                     {category.label}

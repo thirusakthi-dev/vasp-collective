@@ -1,22 +1,45 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { motion } from 'framer-motion';
 import { volumeVariants } from '../animations/diagramVariants';
 
 export function VolumeDiagram({ reducedMotion }: { reducedMotion: boolean }) {
   const [isHighlighted, setIsHighlighted] = useState(false);
-  const active = isHighlighted;
+  const [showIntroHighlight, setShowIntroHighlight] = useState(false);
 
-  const toggleHighlight = () => setIsHighlighted((prev) => !prev);
+  const introPlayed = useRef(false);
+  const introTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  const active = isHighlighted || showIntroHighlight;
+
+  const toggleHighlight = () => {
+    setIsHighlighted((prev) => !prev);
+  };
+
+  const handleIntroComplete = () => {
+    if (reducedMotion || introPlayed.current) return;
+
+    introPlayed.current = true;
+    setShowIntroHighlight(true);
+
+    introTimer.current = setTimeout(() => {
+      setShowIntroHighlight(false);
+    }, 850);
+  };
+
+  useEffect(() => {
+    return () => {
+      if (introTimer.current) {
+        clearTimeout(introTimer.current);
+      }
+    };
+  }, []);
 
   return (
     <motion.div
       variants={volumeVariants}
-      initial={reducedMotion ? false : 'hidden'}
-      animate="visible"
-      whileInView="visible"
-      viewport={{ once: true }}
+      onAnimationComplete={handleIntroComplete}
       tabIndex={0}
       role="button"
       aria-pressed={active}
@@ -45,6 +68,7 @@ export function VolumeDiagram({ reducedMotion }: { reducedMotion: boolean }) {
           strokeWidth={active ? 2 : 1.2}
           style={{ transition: 'all 0.3s ease' }}
         />
+
         <polygon
           points="30,45 90,75 90,92 30,62"
           fill={active ? '#6D28D9' : '#303030'}
@@ -52,6 +76,7 @@ export function VolumeDiagram({ reducedMotion }: { reducedMotion: boolean }) {
           strokeWidth={active ? 2 : 1}
           style={{ transition: 'all 0.3s ease' }}
         />
+
         <polygon
           points="90,75 150,45 150,62 90,92"
           fill={active ? '#A78BFA' : '#C0C0C0'}
@@ -63,10 +88,13 @@ export function VolumeDiagram({ reducedMotion }: { reducedMotion: boolean }) {
 
       <div className="flex flex-col gap-3">
         <h3
-          className={`font-[Red_Hat_Display,sans-serif] text-[20px] leading-[26px] tracking-tight font-semibold uppercase transition-colors duration-300 ${active ? 'text-[#A78BFA]' : 'text-white'}`}
+          className={`font-[Red_Hat_Display,sans-serif] text-[20px] leading-[26px] tracking-tight font-semibold uppercase transition-colors duration-300 ${
+            active ? 'text-[#A78BFA]' : 'text-white'
+          }`}
         >
           VOLUME
         </h3>
+
         <p className="font-[Commissioner,sans-serif] text-[14px] leading-[20px] tracking-[0.15px] text-[#858585] text-balance">
           How building forms occupy and define space.
         </p>

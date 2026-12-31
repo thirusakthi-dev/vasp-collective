@@ -1,22 +1,45 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { motion } from 'framer-motion';
 import { spaceVariants } from '../animations/diagramVariants';
 
 export function SpaceDiagram({ reducedMotion }: { reducedMotion: boolean }) {
   const [isHighlighted, setIsHighlighted] = useState(false);
-  const active = isHighlighted;
+  const [showIntroHighlight, setShowIntroHighlight] = useState(false);
 
-  const toggleHighlight = () => setIsHighlighted((prev) => !prev);
+  const introPlayed = useRef(false);
+  const introTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  const active = isHighlighted || showIntroHighlight;
+
+  const toggleHighlight = () => {
+    setIsHighlighted((prev) => !prev);
+  };
+
+  const handleIntroComplete = () => {
+    if (reducedMotion || introPlayed.current) return;
+
+    introPlayed.current = true;
+    setShowIntroHighlight(true);
+
+    introTimer.current = setTimeout(() => {
+      setShowIntroHighlight(false);
+    }, 850);
+  };
+
+  useEffect(() => {
+    return () => {
+      if (introTimer.current) {
+        clearTimeout(introTimer.current);
+      }
+    };
+  }, []);
 
   return (
     <motion.div
       variants={spaceVariants}
-      initial={reducedMotion ? false : 'hidden'}
-      animate="visible"
-      whileInView="visible"
-      viewport={{ once: true }}
+      onAnimationComplete={handleIntroComplete}
       tabIndex={0}
       role="button"
       aria-pressed={active}
@@ -47,6 +70,7 @@ export function SpaceDiagram({ reducedMotion }: { reducedMotion: boolean }) {
           strokeWidth={2}
           style={{ transition: 'all 0.3s ease' }}
         />
+
         <rect
           x="55"
           y="15"
@@ -57,6 +81,7 @@ export function SpaceDiagram({ reducedMotion }: { reducedMotion: boolean }) {
           strokeWidth={1.5}
           style={{ transition: 'all 0.3s ease' }}
         />
+
         <line
           x1="90"
           y1="15"
@@ -71,10 +96,13 @@ export function SpaceDiagram({ reducedMotion }: { reducedMotion: boolean }) {
 
       <div className="flex flex-col gap-3">
         <h3
-          className={`font-[Red_Hat_Display,sans-serif] text-[20px] leading-[26px] tracking-tight font-semibold uppercase transition-colors duration-300 ${active ? 'text-[#FBBF24]' : 'text-white'}`}
+          className={`font-[Red_Hat_Display,sans-serif] text-[20px] leading-[26px] tracking-tight font-semibold uppercase transition-colors duration-300 ${
+            active ? 'text-[#FBBF24]' : 'text-white'
+          }`}
         >
           SPACE
         </h3>
+
         <p className="font-[Commissioner,sans-serif] text-[14px] leading-[20px] tracking-[0.15px] text-[#858585] text-balance">
           How people move through and experience architectural spaces.
         </p>

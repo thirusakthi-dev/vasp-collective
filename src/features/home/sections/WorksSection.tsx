@@ -96,8 +96,11 @@ export function WorksSection() {
         height="320px"
         className="w-full h-full object-cover transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.035]"
         fallback={
-          <Building className="text-[32px] text-[#A8A29E]" aria-hidden="true" />
+          <Building className="text-[32px] text-[#8B5CF6]" aria-hidden="true" />
         }
+        label="STUDY VISUAL"
+        subLabel="Visual documentation pending"
+        accentColor="#8B5CF6"
       />
 
       <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/20 via-transparent to-transparent opacity-50 transition-opacity duration-500 group-hover:opacity-25" />

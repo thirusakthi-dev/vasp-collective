@@ -1,45 +1,119 @@
 'use client';
 
 import { motion, cubicBezier } from 'framer-motion';
+import { useState } from 'react';
 
 interface AxonometricIllustrationProps {
-  /** When true, architectural layers separate along their axes. */
   exploded: boolean;
-  /** When true, all motion is disabled per user preference. */
   reducedMotion: boolean;
 }
+
+const assemblyLayers = {
+  plinth: {
+    initial: { x: -35, y: 65, rotate: -8, scale: 0.94 },
+    delay: 0,
+    explode: { x: 0, y: 44 },
+  },
+  core: {
+    initial: { x: -55, y: 15, rotate: -9, scale: 0.92 },
+    delay: 0.16,
+    explode: { x: 0, y: -30 },
+  },
+  beams: {
+    initial: { x: 65, y: -35, rotate: 10, scale: 0.92 },
+    delay: 0.32,
+    explode: { x: 28, y: 0 },
+  },
+  roof: {
+    initial: { x: -20, y: -95, rotate: 12, scale: 0.92 },
+    delay: 0.48,
+    explode: { x: 0, y: -44 },
+  },
+  markers: {
+    initial: { x: 15, y: -25, rotate: -5, scale: 0.7 },
+    delay: 0.65,
+    explode: { x: 0, y: -10 },
+  },
+} as const;
+
+type AssemblyLayer = keyof typeof assemblyLayers;
+
+const assemblyEase = cubicBezier(0.22, 1, 0.36, 1);
+const mechanicalEase = cubicBezier(0.65, 0, 0.35, 1);
 
 export function AxonometricIllustration({
   exploded,
   reducedMotion,
 }: AxonometricIllustrationProps) {
-  const explodeTransform = {
-    plinth: 'translateY(44px)',
-    core: 'translateY(-30px)',
-    beams: 'translateX(28px)',
-    roof: 'translateY(-44px)',
-    markers: 'translateY(-10px)',
-  } as const;
+  const [assemblyComplete, setAssemblyComplete] = useState(reducedMotion);
+  const [showCompletionGlow, setShowCompletionGlow] = useState(false);
 
-  const isReduced = reducedMotion;
+  const getLayerInitial = (layer: AssemblyLayer) => {
+    if (reducedMotion) return false;
 
-  const layerInitial = (key: keyof typeof explodeTransform) => ({
-    opacity: isReduced ? 1 : 0,
-    scale: isReduced ? 1 : 0.85,
-    transform: isReduced ? 'none' : explodeTransform[key],
-  });
+    return {
+      ...assemblyLayers[layer].initial,
+      opacity: layer === 'markers' ? 0.35 : 0.55,
+    };
+  };
 
-  const layerAnimate = (key: keyof typeof explodeTransform) => ({
-    opacity: 1,
+  const getLayerAnimate = (layer: AssemblyLayer) => ({
+    x: exploded ? assemblyLayers[layer].explode.x : 0,
+    y: exploded ? assemblyLayers[layer].explode.y : 0,
+    rotate: 0,
     scale: 1,
-    transform: isReduced || !exploded ? 'none' : explodeTransform[key],
-    transition: isReduced
-      ? { duration: 0 }
-      : {
-          duration: 0.5,
-          ease: cubicBezier(0.22, 1, 0.36, 1),
-        },
+    opacity: 1,
   });
+
+  const getLayerTransition = (layer: AssemblyLayer) => {
+    const delay =
+      reducedMotion || exploded || assemblyComplete
+        ? 0
+        : assemblyLayers[layer].delay;
+
+    return {
+      x: {
+        duration: reducedMotion ? 0 : exploded ? 0.65 : 1.15,
+        delay,
+        ease: mechanicalEase,
+      },
+      y: {
+        duration: reducedMotion ? 0 : exploded ? 0.65 : 1.15,
+        delay,
+        ease: mechanicalEase,
+      },
+      rotate: {
+        duration: reducedMotion ? 0 : exploded ? 0.65 : 1.15,
+        delay,
+        ease: mechanicalEase,
+      },
+      scale: {
+        duration: reducedMotion ? 0 : 1,
+        delay,
+        ease: assemblyEase,
+      },
+      opacity: {
+        duration: reducedMotion ? 0 : 0.5,
+        delay,
+      },
+    };
+  };
+
+  const layerStyle = {
+    transformBox: 'fill-box' as const,
+    transformOrigin: 'center' as const,
+  };
+
+  const completeAssembly = () => {
+    if (reducedMotion || exploded || assemblyComplete) return;
+
+    setAssemblyComplete(true);
+    setShowCompletionGlow(true);
+
+    window.setTimeout(() => {
+      setShowCompletionGlow(false);
+    }, 1000);
+  };
 
   return (
     <>
@@ -55,7 +129,6 @@ export function AxonometricIllustration({
           -webkit-user-select: none;
         }
 
-        /* Smooth color transitions */
         #hero-axon-svg polygon,
         #hero-axon-svg line,
         #hero-axon-svg circle,
@@ -64,18 +137,11 @@ export function AxonometricIllustration({
             fill 0.4s ease,
             stroke 0.4s ease,
             opacity 0.4s ease,
-            filter 0.4s ease;
+            filter 0.7s ease;
         }
 
-        /* =====================================
-           DEFAULT STATE — MONOCHROME
-        ===================================== */
+        /* PLINTH — VIOLET */
 
-        /* =====================================
-           HOVER STATE — INDIVIDUAL ACCENT COLORS
-        ===================================== */
-
-        /* Plinth — Violet */
         .axon-layer-plinth:hover polygon {
           fill: #21172F;
           stroke: #A78BFA;
@@ -94,7 +160,8 @@ export function AxonometricIllustration({
           filter: drop-shadow(0 0 3px rgba(167, 139, 250, 0.5));
         }
 
-        /* Core — Teal */
+        /* CORE — TEAL */
+
         .axon-layer-core:hover polygon {
           fill: #083B37;
           stroke: #14B8A6;
@@ -108,7 +175,8 @@ export function AxonometricIllustration({
           filter: drop-shadow(0 0 3px rgba(20, 184, 166, 0.5));
         }
 
-        /* Beams — Electric Blue */
+        /* BEAMS — BLUE */
+
         .axon-layer-beams:hover polygon {
           stroke: #60A5FA;
         }
@@ -121,7 +189,8 @@ export function AxonometricIllustration({
           filter: drop-shadow(0 0 3px rgba(96, 165, 250, 0.55));
         }
 
-        /* Roof — Amber */
+        /* ROOF — AMBER */
+
         .axon-layer-roof:hover polygon {
           fill: #35250D;
           stroke: #F59E0B;
@@ -135,7 +204,8 @@ export function AxonometricIllustration({
           filter: drop-shadow(0 0 3px rgba(245, 158, 11, 0.5));
         }
 
-        /* Technical Markers — Cyan */
+        /* TECHNICAL MARKERS — CYAN */
+
         .axon-layer-markers:hover circle {
           fill: #22D3EE;
           filter: drop-shadow(0 0 5px rgba(34, 211, 238, 0.9));
@@ -149,11 +219,8 @@ export function AxonometricIllustration({
           fill: #67E8F9;
         }
 
-        /* =====================================
-           EXPLODED STATE — ALL LAYERS COLORED
-        ===================================== */
+        /* EXPLODED STATE */
 
-        /* Plinth — Violet */
         #hero-axon-svg.is-exploded .axon-layer-plinth polygon {
           fill: #21172F;
           stroke: #A78BFA;
@@ -167,7 +234,6 @@ export function AxonometricIllustration({
           fill: #C4B5FD;
         }
 
-        /* Core — Teal */
         #hero-axon-svg.is-exploded .axon-layer-core polygon {
           fill: #083B37;
           stroke: #14B8A6;
@@ -177,7 +243,6 @@ export function AxonometricIllustration({
           stroke: #2DD4BF;
         }
 
-        /* Beams — Electric Blue */
         #hero-axon-svg.is-exploded .axon-layer-beams polygon {
           stroke: #60A5FA;
         }
@@ -190,7 +255,6 @@ export function AxonometricIllustration({
           stroke: #93C5FD;
         }
 
-        /* Roof — Amber */
         #hero-axon-svg.is-exploded .axon-layer-roof polygon {
           fill: #35250D;
           stroke: #F59E0B;
@@ -200,7 +264,6 @@ export function AxonometricIllustration({
           stroke: #FBBF24;
         }
 
-        /* Technical Markers — Cyan */
         #hero-axon-svg.is-exploded .axon-layer-markers circle {
           fill: #22D3EE;
           filter: drop-shadow(0 0 4px rgba(34, 211, 238, 0.7));
@@ -214,9 +277,7 @@ export function AxonometricIllustration({
           fill: #67E8F9;
         }
 
-        /* =====================================
-           EXPLODED + HOVER — BRIGHTER HIGHLIGHT
-        ===================================== */
+        /* EXPLODED + HOVER */
 
         #hero-axon-svg.is-exploded .axon-layer-plinth:hover polygon {
           fill: #382454;
@@ -246,9 +307,40 @@ export function AxonometricIllustration({
           filter: drop-shadow(0 0 7px rgba(34, 211, 238, 1));
         }
 
-        /* =====================================
-           PARTICLE ANIMATIONS
-        ===================================== */
+        /* ASSEMBLY COMPLETION — QUEST GLOW */
+
+        #hero-axon-svg.assembly-complete .axon-layer-plinth polygon {
+          filter: drop-shadow(0 0 6px rgba(167, 139, 250, 0.85));
+        }
+
+        #hero-axon-svg.assembly-complete .axon-layer-plinth line {
+          filter: drop-shadow(0 0 5px rgba(167, 139, 250, 0.75));
+        }
+
+        #hero-axon-svg.assembly-complete .axon-layer-core polygon {
+          filter: drop-shadow(0 0 6px rgba(20, 184, 166, 0.85));
+        }
+
+        #hero-axon-svg.assembly-complete .axon-layer-core line {
+          filter: drop-shadow(0 0 5px rgba(20, 184, 166, 0.75));
+        }
+
+        #hero-axon-svg.assembly-complete .axon-layer-beams polygon,
+        #hero-axon-svg.assembly-complete .axon-layer-beams line {
+          filter: drop-shadow(0 0 6px rgba(96, 165, 250, 0.85));
+        }
+
+        #hero-axon-svg.assembly-complete .axon-layer-roof polygon,
+        #hero-axon-svg.assembly-complete .axon-layer-roof line {
+          filter: drop-shadow(0 0 6px rgba(245, 158, 11, 0.85));
+        }
+
+        #hero-axon-svg.assembly-complete .axon-layer-markers circle,
+        #hero-axon-svg.assembly-complete .axon-layer-markers line {
+          filter: drop-shadow(0 0 7px rgba(34, 211, 238, 0.9));
+        }
+
+        /* PARTICLES */
 
         .axon-layer-plinth:hover .particle {
           animation: particle-drift-plinth 1.4s ease-out forwards;
@@ -325,7 +417,6 @@ export function AxonometricIllustration({
           }
         }
 
-        /* Reduced motion */
         @media (prefers-reduced-motion: reduce) {
           #hero-axon-svg *,
           #hero-axon-svg *::before,
@@ -339,78 +430,47 @@ export function AxonometricIllustration({
       <svg
         id="hero-axon-svg"
         viewBox="0 0 680 560"
-        className={`w-full h-auto max-h-[400px] md:max-h-[480px] lg:max-h-[520px] ${
+        className={`h-auto w-full max-h-[400px] md:max-h-[480px] lg:max-h-[520px] ${
           exploded ? 'is-exploded' : ''
-        }`}
+        } ${showCompletionGlow ? 'assembly-complete' : ''}`}
         role="img"
         aria-label="Axonometric architectural structure with layered volumes, central void, structural planes, and cantilevered roof"
         focusable="false"
       >
-        {/* Base Drafting Axis Grid */}
+        {/* BASE DRAFTING AXES */}
+
         <g stroke="#303030" strokeWidth={1}>
-          <motion.line
-            key="grid-1"
-            initial={{
-              opacity: isReduced ? 1 : 0,
-              scale: isReduced ? 1 : 0.85,
-            }}
-            animate={layerAnimate('plinth')}
-            x1="40"
-            y1="280"
-            x2="640"
-            y2="280"
-            strokeDasharray="4 4"
-          />
-
-          <motion.line
-            key="grid-2"
-            initial={{
-              opacity: isReduced ? 1 : 0,
-              scale: isReduced ? 1 : 0.85,
-            }}
-            animate={layerAnimate('core')}
-            transition={{ delay: 0.08 }}
-            x1="340"
-            y1="30"
-            x2="340"
-            y2="530"
-            strokeDasharray="4 4"
-          />
-
-          <motion.line
-            key="grid-3"
-            initial={{
-              opacity: isReduced ? 1 : 0,
-              scale: isReduced ? 1 : 0.85,
-            }}
-            animate={layerAnimate('beams')}
-            transition={{ delay: 0.16 }}
-            x1="100"
-            y1="440"
-            x2="580"
-            y2="120"
-          />
-
-          <motion.line
-            key="grid-4"
-            initial={{
-              opacity: isReduced ? 1 : 0,
-              scale: isReduced ? 1 : 0.85,
-            }}
-            animate={layerAnimate('roof')}
-            transition={{ delay: 0.24 }}
-            x1="100"
-            y1="120"
-            x2="580"
-            y2="440"
-          />
+          {[
+            ['40', '280', '640', '280'],
+            ['340', '30', '340', '530'],
+            ['100', '440', '580', '120'],
+            ['100', '120', '580', '440'],
+          ].map((points, index) => (
+            <motion.line
+              key={`grid-${index}`}
+              initial={reducedMotion ? false : { opacity: 0, pathLength: 0 }}
+              animate={{ opacity: 1, pathLength: 1 }}
+              transition={{
+                duration: reducedMotion ? 0 : 0.5,
+                delay: reducedMotion ? 0 : 0.05 + index * 0.04,
+                ease: assemblyEase,
+              }}
+              x1={points[0]}
+              y1={points[1]}
+              x2={points[2]}
+              y2={points[3]}
+              strokeDasharray={index < 2 ? '4 4' : undefined}
+            />
+          ))}
         </g>
 
-        {/* Layer 1: Plinth and Foundation */}
+        {/* LAYER 1 — FOUNDATION / PLINTH */}
+
         <motion.g
-          key="layer-plinth"
-          initial={layerInitial('plinth')}
-          animate={layerAnimate('plinth')}
+          initial={getLayerInitial('plinth')}
+          animate={getLayerAnimate('plinth')}
+          transition={getLayerTransition('plinth')}
+          style={layerStyle}
           className="axon-layer axon-layer-plinth"
           role="group"
           aria-label="Plinth and foundation layer"
@@ -481,11 +541,13 @@ export function AxonometricIllustration({
           </text>
         </motion.g>
 
-        {/* Layer 2: Central Void and Structural Planes */}
+        {/* LAYER 2 — CENTRAL CORE */}
+
         <motion.g
-          key="layer-core"
-          initial={layerInitial('core')}
-          animate={layerAnimate('core')}
+          initial={getLayerInitial('core')}
+          animate={getLayerAnimate('core')}
+          transition={getLayerTransition('core')}
+          style={layerStyle}
           className="axon-layer axon-layer-core"
           role="group"
           aria-label="Central void and structural planes layer"
@@ -553,11 +615,13 @@ export function AxonometricIllustration({
           />
         </motion.g>
 
-        {/* Layer 3: Structural Beams */}
+        {/* LAYER 3 — STRUCTURAL BEAMS */}
+
         <motion.g
-          key="layer-beams"
-          initial={layerInitial('beams')}
-          animate={layerAnimate('beams')}
+          initial={getLayerInitial('beams')}
+          animate={getLayerAnimate('beams')}
+          transition={getLayerTransition('beams')}
+          style={layerStyle}
           className="axon-layer axon-layer-beams"
           role="group"
           aria-label="Structural beams layer"
@@ -629,11 +693,13 @@ export function AxonometricIllustration({
           />
         </motion.g>
 
-        {/* Layer 4: Cantilevered Roof Slab */}
+        {/* LAYER 4 — CANTILEVERED ROOF */}
+
         <motion.g
-          key="layer-roof"
-          initial={layerInitial('roof')}
-          animate={layerAnimate('roof')}
+          initial={getLayerInitial('roof')}
+          animate={getLayerAnimate('roof')}
+          transition={getLayerTransition('roof')}
+          style={layerStyle}
           className="axon-layer axon-layer-roof"
           role="group"
           aria-label="Cantilevered roof slab layer"
@@ -701,11 +767,14 @@ export function AxonometricIllustration({
           />
         </motion.g>
 
-        {/* Technical Callout Markers */}
+        {/* LAYER 5 — TECHNICAL MARKERS */}
+
         <motion.g
-          key="callout-markers"
-          initial={layerInitial('markers')}
-          animate={layerAnimate('markers')}
+          initial={getLayerInitial('markers')}
+          animate={getLayerAnimate('markers')}
+          transition={getLayerTransition('markers')}
+          onAnimationComplete={completeAssembly}
+          style={layerStyle}
           className="axon-layer axon-layer-markers"
           role="group"
           aria-label="Technical callout markers layer"
