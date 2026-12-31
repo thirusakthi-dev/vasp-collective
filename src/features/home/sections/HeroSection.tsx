@@ -191,7 +191,7 @@ export function HeroSection() {
               initial="hidden"
               whileInView={reducedMotion ? {} : 'visible'}
               viewport={{ once: true }}
-              className="w-full max-w-[560px] text-pretty text-center font-[Commissioner,sans-serif] text-[14px] leading-[22px] font-normal tracking-[0px] text-(--vasp-muted-grey) sm:text-[15px]"
+              className="w-full max-w-[560px] text-pretty text-center font-[Commissioner,sans-serif] text-[14px] leading-[22px] font-normal tracking-[0px] text-[var(--vasp-muted-grey)] sm:text-[15px]"
             >
               {heroContent.description}
             </motion.p>
